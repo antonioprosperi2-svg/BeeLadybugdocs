@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AntAdapter: soglia di mutazioni del DOM | Docs</title>
+  <!--
+  SEO suggerito (Yoast/RankMath):
+  Title: AntAdapter: soglia di mutazioni del DOM | Docs
+  Meta description: AntAdapter di BeeLadybug 0.6.5 osserva il DOM e avvisa quando un elemento supera la soglia di mutazioni nella finestra. Di default 30 record ogni 1000 ms.
+  Slug: /ladybug/adapter/ant/
+
+  VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
+  Stesse classi della pagina Inizia (.bld-docs, .bld-code, .bld-copy, kbd, span.f / span.s).
+-->
+  <style>
+    /* BeeLadybug Docs — foglio condiviso. Tutto sotto .bld-docs */
+    body:has(.bld-docs) {
+      background: #0b0b0d !important;
+      padding-top: 58px !important;
+      overflow-x: clip
+    }
+
+    body:has(.bld-docs) #masthead,
+    body:has(.bld-docs) .entry-header {
+      display: none !important
+    }
+
+    body:has(.bld-docs) .site.grid-container,
+    body:has(.bld-docs) .site-content,
+    body:has(.bld-docs) .content-area,
+    body:has(.bld-docs) .site-main,
+    body:has(.bld-docs) .inside-article,
+    body:has(.bld-docs) .entry-content {
+      max-width: none !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border: 0 !important
+    }
+
+    .bld-docs {
+      --bg: #0b0b0d;
+      --panel: #141418;
+      --line: #26262c;
+      --red: #E63946;
+      --red2: #ff5c69;
+      --cyan: #22d3ee;
+      --amber: #f5a524;
+      --txt: #e8e8ec;
+      --mut: #9a9aa6;
+      background: var(--bg);
+      color: var(--txt);
+      font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-image: radial-gradient(rgba(255, 255, 255, .035) 1.5px, transparent 1.6px);
+      background-size: 22px 22px;
+      border-radius: 0;
+      overflow-x: clip
+    }
+
+    .bld-docs * {
+      box-sizing: border-box
+    }
+
+    .bld-docs a {
+      color: var(--red2);
+      text-decoration: none
+    }
+
+    .bld-docs a:hover {
+      text-decoration: underline
+    }
+
+    .bld-docs code {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: .88em
+    }
+
+    .bld-docs :not(pre)>code {
+      background: #1d1d23;
+      color: var(--cyan);
+      padding: .1em .4em;
+      border-radius: 5px
+    }
+
+    .bld-docs .bld-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 14px 32px;
+      background: rgba(11, 11, 13, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .admin-bar .bld-docs .bld-nav {
+      top: 32px
+    }
+
+    @media screen and (max-width:782px) {
+      .admin-bar .bld-docs .bld-nav {
+        top: 46px
+      }
+    }
+
+    .bld-docs .bld-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--txt);
+      letter-spacing: .2px
+    }
+
+    .bld-docs .bld-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--red);
+      position: relative;
+      box-shadow: 0 0 14px rgba(230, 57, 70, .5)
+    }
+
+    .bld-docs .bld-dot:before,
+    .bld-docs .bld-dot:after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #000;
+      border-radius: 50%;
+      top: 6px;
+      left: 5px;
+      box-shadow: 7px 0 #000, 3px 6px #000
+    }
+
+    .bld-docs .bld-dot:after {
+      width: 1.5px;
+      height: 22px;
+      top: 0;
+      left: 10px;
+      border-radius: 0;
+      box-shadow: none
+    }
+
+    .bld-docs .bld-nav ul {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap
+    }
+
+    .bld-docs .bld-nav li a {
+      display: block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: var(--mut);
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .bld-docs .bld-nav li a:hover {
+      color: var(--txt);
+      background: #1b1b20;
+      text-decoration: none
+    }
+
+    .bld-docs .bld-nav li a.is-active {
+      color: #fff;
+      background: #C1121F;
+    }
+
+
+
+    .bld-docs .bld-ver {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--cyan);
+      border: 1px solid #164e5a;
+      padding: 3px 10px;
+      border-radius: 999px
+    }
+
+    .bld-docs .bld-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 48px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 32px 56px
+    }
+
+    .bld-docs .bld-hero {
+      padding: 8px 0 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px
+    }
+
+    .bld-docs .bld-eyebrow {
+      color: var(--red2);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase
+    }
+
+    .bld-docs h1 {
+      font-size: 44px;
+      line-height: 1.1;
+      margin: 10px 0 14px;
+      letter-spacing: -.8px
+    }
+
+    .bld-docs h1 span {
+      color: var(--red)
+    }
+
+    .bld-docs .bld-lead {
+      font-size: 19px;
+      color: #c9c9d2;
+      max-width: 680px;
+      margin: 0
+    }
+
+    .bld-docs blockquote {
+      margin: 20px 0 0;
+      padding: 12px 18px;
+      border-left: 3px solid var(--red);
+      background: #16161b;
+      color: var(--mut);
+      border-radius: 0 8px 8px 0;
+      font-style: italic
+    }
+
+    .bld-docs h2 {
+      font-size: 26px;
+      margin: 44px 0 12px;
+      scroll-margin-top: 80px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .bld-docs h2:before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 4px rgba(230, 57, 70, .15)
+    }
+
+    .bld-docs h3 {
+      font-size: 18px;
+      margin: 26px 0 8px;
+      color: #f2f2f5
+    }
+
+    .bld-docs p {
+      color: #cfcfd8
+    }
+
+    .bld-docs .bld-code {
+      position: relative;
+      margin: 14px 0 20px;
+      background: #08090b;
+      border: 1px solid #1c2a2f;
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .bld-docs .bld-code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: #0f1417;
+      border-bottom: 1px solid #1c2a2f;
+      font-size: 12px;
+      color: #6fb9c7;
+      font-family: ui-monospace, Menlo, monospace
+    }
+
+    .bld-docs .bld-copy {
+      background: transparent;
+      border: 1px solid #23414a;
+      color: var(--cyan);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer
+    }
+
+    .bld-docs .bld-copy:hover {
+      background: #0f2a31
+    }
+
+    .bld-docs .bld-copy.ok {
+      border-color: var(--red);
+      color: var(--red2)
+    }
+
+    .bld-docs pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: #d6f6fb;
+      line-height: 1.55
+    }
+
+    .bld-docs .k {
+      color: var(--red2)
+    }
+
+    .bld-docs .s {
+      color: #a7f3d0
+    }
+
+    .bld-docs .c {
+      color: #5b6b72;
+      font-style: italic
+    }
+
+    .bld-docs .f {
+      color: var(--cyan)
+    }
+
+    .bld-docs table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 15px;
+      background: var(--panel);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .bld-docs th,
+    .bld-docs td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .bld-docs th {
+      background: #1a1a20;
+      color: var(--mut);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .bld-docs kbd {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #1f1f25;
+      border: 1px solid #33333c;
+      border-bottom-width: 3px;
+      font: 600 13px ui-monospace, monospace;
+      color: #fff
+    }
+
+    .bld-docs .bld-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 16px 0
+    }
+
+    .bld-docs .bld-card {
+      display: block;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--txt);
+      transition: .15s
+    }
+
+    .bld-docs .bld-card:hover {
+      border-color: var(--red);
+      transform: translateY(-2px);
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(230, 57, 70, .12)
+    }
+
+    .bld-docs .bld-card b {
+      display: block;
+      font-size: 16px;
+      margin: 8px 0 4px
+    }
+
+    .bld-docs .bld-card small {
+      color: var(--mut);
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: block
+    }
+
+    .bld-docs .bld-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(230, 57, 70, .12);
+      color: var(--red2);
+      font-size: 17px
+    }
+
+    .bld-docs .bld-badge {
+      display: inline-block;
+      font: 600 11px ui-monospace, monospace;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f2a31;
+      color: var(--cyan);
+      margin-right: 4px
+    }
+
+    .bld-docs .bld-badge.warn {
+      background: #2e2108;
+      color: var(--amber)
+    }
+
+    .bld-docs .bld-badge.err {
+      background: #2e0e12;
+      color: var(--red2)
+    }
+
+    .bld-docs .bld-try {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, .08), rgba(230, 57, 70, .08));
+      border: 1px solid #1f3a40
+    }
+
+    .bld-docs .bld-try h3 {
+      margin-top: 0;
+      color: var(--cyan)
+    }
+
+    .bld-docs .bld-note {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #1a1410;
+      border: 1px solid #3a2a12;
+      color: #e9c98c;
+      font-size: 14.5px
+    }
+
+    .bld-docs .bld-toc {
+      position: sticky;
+      top: 84px;
+      align-self: start;
+      font-size: 14px
+    }
+
+    .bld-docs .bld-toc p {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--mut);
+      margin: 0 0 10px;
+      font-weight: 700
+    }
+
+    .bld-docs .bld-toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--line)
+    }
+
+    .bld-docs .bld-toc a {
+      display: block;
+      padding: 5px 14px;
+      color: var(--mut);
+      margin-left: -1px;
+      border-left: 2px solid transparent
+    }
+
+    .bld-docs .bld-toc a:hover,
+    .bld-docs .bld-toc a.is-on {
+      color: var(--txt);
+      border-left-color: var(--red);
+      text-decoration: none
+    }
+
+    .bld-docs .bld-pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line)
+    }
+
+    .bld-docs .bld-pager a {
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--txt)
+    }
+
+    .bld-docs .bld-pager a:hover {
+      border-color: var(--red);
+      text-decoration: none
+    }
+
+    .bld-docs .bld-pager small {
+      display: block;
+      color: var(--mut);
+      font-size: 12px
+    }
+
+    .bld-docs .bld-pager .next {
+      text-align: right;
+      grid-column: 2
+    }
+
+    .bld-docs .bld-pager .is-off {
+      opacity: .4;
+      pointer-events: none
+    }
+
+    @media(max-width:960px) {
+      .bld-docs .bld-wrap {
+        grid-template-columns: 1fr
+      }
+
+      .bld-docs .bld-toc {
+        display: none
+      }
+    }
+
+    @media(max-width:640px) {
+      .bld-docs .bld-nav {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 16px
+      }
+
+      .bld-docs .bld-nav ul {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        width: 100%
+      }
+
+      .bld-docs .bld-ver {
+        order: 1;
+        margin-left: auto
+      }
+
+      .bld-docs .bld-nav ul {
+        order: 2
+      }
+
+      .bld-docs .bld-wrap {
+        padding: 28px 16px
+      }
+
+      .bld-docs h1 {
+        font-size: 32px
+      }
+
+      .bld-docs .bld-lead {
+        font-size: 17px
+      }
+
+      .bld-docs table {
+        font-size: 13.5px
+      }
+
+      .bld-docs th,
+      .bld-docs td {
+        padding: 8px
+      }
+
+      .bld-docs .bld-pager {
+        grid-template-columns: 1fr
+      }
+
+      .bld-docs .bld-pager .next {
+        grid-column: 1
+      }
+    }
+
+    /* ===== Mobile / WordPress hardening ===== */
+    .bld-docs {
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+      width: 100%;
+      overflow-x: clip !important
+    }
+
+    .bld-docs *,
+    .bld-docs *:before,
+    .bld-docs *:after {
+      box-sizing: border-box !important;
+      max-width: 100%
+    }
+
+    .bld-docs .bld-wrap>*,
+    .bld-docs main,
+    .bld-docs .bld-card,
+    .bld-docs .bld-cards>*,
+    .bld-docs .bld-pager>*,
+    .bld-docs .bld-nav>* {
+      min-width: 0
+    }
+
+    .bld-docs .bld-code {
+      max-width: 100% !important;
+      min-width: 0
+    }
+
+    .bld-docs pre {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100% !important;
+      white-space: pre !important;
+      word-wrap: normal !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+      background: transparent !important;
+      border: 0 !important;
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      font-size: 13.5px !important;
+      color: #d6f6fb !important
+    }
+
+    .bld-docs pre code {
+      white-space: pre !important;
+      background: transparent !important;
+      padding: 0 !important;
+      color: inherit !important;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
+      display: block;
+      max-width: none
+    }
+
+    .bld-docs :not(pre)>code {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      white-space: normal !important
+    }
+
+    .bld-docs .bld-table {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      margin: 14px 0
+    }
+
+    .bld-docs .bld-table table {
+      margin: 0;
+      min-width: 420px
+    }
+
+    .bld-docs p,
+    .bld-docs li,
+    .bld-docs h1,
+    .bld-docs h2,
+    .bld-docs h3 {
+      overflow-wrap: break-word
+    }
+
+    .bld-docs a.soon {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+  </style>
+
+  <div class="bld-docs">
+    <nav class="bld-nav" aria-label="Documentazione BeeLadybug">
+      <a class="bld-logo" href="https://antonioprosperi2-svg.github.io/BeeLadybug-universal/"><span
+          class="bld-dot"></span>BeeLadybug <span style="color:var(--mut);font-weight:500">docs</span></a>
+      <ul>
+        <li><a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a></li>
+        <li><a class="is-active" href="#/bee-ladybug/adapter/" aria-current="page">Adapter</a></li>
+        <li><a href="#/bee-ladybug/api/">API</a></li>
+        <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
+      </ul>
+      <span class="bld-ver">v0.6.5</span>
+    </nav>
+
+    <div class="bld-wrap">
+      <main>
+        <header class="bld-hero">
+          <div class="bld-eyebrow">Adapter</div>
+          <h1>Ant<span>Adapter</span></h1>
+          <p class="bld-lead">Tiene il ritmo delle mutazioni del DOM. Ha un suo <code>MutationObserver</code>, indipendente
+            da <code>WebDOMAdapter</code>: i due possono guardare lo stesso <code>root</code>. Quando un elemento supera
+            la soglia nella finestra corrente, manda un solo avviso.</p>
+          <blockquote>Non disegna nulla sulla pagina. Conta, avvisa e mette i nodi caldi nel report.</blockquote>
+        </header>
+
+        <h2 id="uso">Uso base</h2>
+        <p>Parte acceso. Nell'overlay il pulsante si chiama <strong>ANT</strong> e non ha un tasto rapido: spegnerlo
+          stacca l'observer e svuota i conteggi.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">app.js<button class="bld-copy">Copia</button></div>
+          <pre><code><span class="k">import</span> { BeeLadybugCore, AntAdapter } <span class="k">from</span> <span class="s">'bee-ladybug'</span>;
+
+<span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
+<span class="k">const</span> ant = <span class="k">new</span> <span class="f">AntAdapter</span>(bee, {
+  root: document.body,
+  threshold: 30,
+  windowMs: 1000
+});
+ant.<span class="f">attach</span>();</code></pre>
+        </div>
+        <p>Senza bundler, nell'import usa <code>./node_modules/bee-ladybug/src/index.js</code>, come in
+          <a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a>. Se lo script gira prima che esista
+          <code>document.body</code>, passa <code>root: null</code> e chiama <code>setRoot()</code> dopo.</p>
+
+        <h2 id="conteggio">Cosa conta</h2>
+        <p>Ogni record del <code>MutationObserver</code> vale 1, sull'elemento che l'ha ricevuto. Un
+          <code>append</code> di 40 figli è un solo record sul genitore, quindi conta 1. Il cambio di un attributo conta
+          1. Una modifica al testo (<code>characterData</code>) conta sul <strong>genitore</strong>: due nodi di testo
+          nello stesso elemento condividono la stessa finestra e lo stesso avviso.</p>
+        <p>La finestra parte dal primo record e dura <code>windowMs</code>. Dentro quella finestra il conteggio sale e
+          l'avviso esce una volta sola, appena si raggiunge <code>threshold</code>. I record successivi aggiornano il
+          numero nel report e non ripetono l'avviso. Il record che arriva a finestra scaduta ne apre una nuova, da 0.</p>
+        <p>Non entrano nel conteggio il chrome di BeeLadybug, <code>#wpadminbar</code> e i suoi figli, i nodi con
+          <code>display: none</code> o <code>visibility: hidden</code>, e i box larghi o alti 0.</p>
+
+        <h2 id="opzioni">Opzioni</h2>
+        <p><code>threshold</code>, <code>windowMs</code> e <code>source</code> stanno in <code>ANT_ADAPTER_DEFAULTS</code>.
+          <code>root</code>, se non lo passi, è <code>document.body</code>. Soglia e finestra devono essere numeri
+          maggiori di 0: un valore assente o non valido torna al default. Si fissano nel costruttore.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Opzione</th>
+                <th>Default</th>
+                <th>Effetto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>root</code></td>
+                <td><code>document.body</code></td>
+                <td>Nodo osservato, con tutti i discendenti. <code>null</code> se vuoi chiamare
+                  <code>setRoot()</code> dopo.</td>
+              </tr>
+              <tr>
+                <td><code>threshold</code></td>
+                <td><code>30</code></td>
+                <td>Record nella finestra oltre i quali parte l'avviso.</td>
+              </tr>
+              <tr>
+                <td><code>windowMs</code></td>
+                <td><code>1000</code></td>
+                <td>Durata della finestra, in millisecondi. Con il default la soglia è «30 al secondo».</td>
+              </tr>
+              <tr>
+                <td><code>source</code></td>
+                <td><code>'ant'</code></td>
+                <td>Il <code>source</code> di tutti i pacchetti.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>L'observer ascolta <code>childList</code>, <code>attributes</code> (tutti gli attributi),
+          <code>characterData</code> e <code>subtree</code>.</p>
+
+        <h2 id="selettore">Il nome nel messaggio</h2>
+        <p>Il selettore è corto: <code>#id</code> se c'è un id, altrimenti <code>.primaClasse</code>, altrimenti il tag
+          in minuscolo (<code>section</code>). Id e classe passano dall'escape, come in <code>WebDOMAdapter</code>:
+          <code>x:y</code> diventa <code>#x\:y</code>.</p>
+
+        <h2 id="root">Cambiare root</h2>
+        <p><code>setRoot(elemento)</code> stacca l'observer, azzera conteggi e nodi caldi, e ricomincia sul nuovo nodo.
+          <code>setRoot(null)</code> smette di osservare e non manda un avviso in più. Se il pulsante
+          <strong>ANT</strong> è spento, <code>setRoot()</code> ricorda il nodo e non riaccende l'observer: quello
+          riparte quando riaccendi il pulsante.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">js<button class="bld-copy">Copia</button></div>
+          <pre><code>ant.<span class="f">setRoot</span>(document.<span class="f">getElementById</span>(<span class="s">'stage'</span>));
+ant.<span class="f">setRoot</span>(<span class="k">null</span>);</code></pre>
+        </div>
+        <p>Se in <code>attach()</code> manca il <code>root</code>, manca <code>MutationObserver</code>, oppure
+          <code>observe()</code> fallisce, non arriva il log «Watching». Arriva un solo <code>warn</code>:</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Situazione</th>
+                <th>Messaggio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Niente <code>root</code></td>
+                <td><code>no root: mutation rate is not watched. Pass { root } or call setRoot().</code></td>
+              </tr>
+              <tr>
+                <td>Niente <code>MutationObserver</code></td>
+                <td><code>MutationObserver is missing: mutation rate is not watched.</code></td>
+              </tr>
+              <tr>
+                <td><code>observe()</code> lancia</td>
+                <td><code>observe() failed: mutation rate is not watched.</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="pacchetti">Cosa invia al Core</h2>
+        <p>Tutti i pacchetti portano <code>source: 'ant'</code>. Il formato generale è nel
+          <a href="https://beeenginejs.com/ladybug/concetti/">contratto <code>sendData</code></a>.
+          <code>AntAdapter</code> aggiunge <code>node</code> sul warn, ed è lo stesso selettore che leggi nel messaggio.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Quando</th>
+                <th>Contenuto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>log</code></td>
+                <td><code>attach()</code>, se l'observer parte</td>
+                <td><code>AntAdapter attached. Watching DOM mutation rate.</code></td>
+              </tr>
+              <tr>
+                <td><code>warn</code></td>
+                <td>Il conteggio della finestra raggiunge <code>threshold</code></td>
+                <td><code>High Mutation Rate on #hot</code>, con <code>node: '#hot'</code>. Una volta per finestra.
+                </td>
+              </tr>
+              <tr>
+                <td><code>warn</code></td>
+                <td>Non può osservare</td>
+                <td>Uno dei tre messaggi della tabella sopra.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="api">Metodi</h2>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Metodo</th>
+                <th>Cosa fa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>attach()</code></td>
+                <td>Si registra come <code>ant</code>, etichetta <code>ANT</code>, senza tasto, e accende l'observer.
+                  Restituisce l'adapter.</td>
+              </tr>
+              <tr>
+                <td><code>detach()</code></td>
+                <td>Spegne l'observer, svuota i conteggi e si toglie dal Core.</td>
+              </tr>
+              <tr>
+                <td><code>setRoot(root | null)</code></td>
+                <td>Cambia il nodo osservato e ricomincia da zero. Con <code>null</code> si ferma.</td>
+              </tr>
+              <tr>
+                <td><code>snapshot()</code></td>
+                <td>Le righe del report. <code>null</code> se l'adapter non è attaccato. Lista vuota se
+                  <strong>ANT</strong> è spento.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Le proprietà pubbliche sono <code>root</code>, <code>threshold</code>, <code>windowMs</code> e
+          <code>source</code>.</p>
+
+        <h2 id="report">Nel report (<kbd>F8</kbd>)</h2>
+        <p>La sezione <code>ant</code> elenca gli elementi ancora dentro la finestra e già sopra soglia. Ogni riga ha
+          regola <code>mutations</code>, gravità <code>warn</code> e valore <code>4/1000ms</code> (conteggio e durata
+          della finestra). Il tetto è <strong>40</strong> righe. Se i nodi caldi sono di più, esce quello con meno
+          mutazioni; a parità di conteggio esce la finestra più vecchia. Una finestra scaduta non compare e non occupa
+          un posto.</p>
+
+        <h2 id="limiti">Limiti</h2>
+        <ul>
+          <li>Il conteggio è per record, non per nodo inserito. Una raffica di <code>appendChild</code> nello stesso
+            turno può arrivare come un solo record.</li>
+          <li>Ogni attributo conta, senza filtro: anche <code>data-*</code> e lo stile inline.</li>
+          <li>La finestra non scorre. Si chiude dopo <code>windowMs</code> dal primo record, e la successiva si apre solo
+            quando arriva un record nuovo.</li>
+        </ul>
+
+        <section class="bld-try" id="prova">
+          <h3>▶ Prova in console</h3>
+          <p>Apri una pagina qualsiasi, premi <kbd>F12</kbd> e incolla (se Chrome blocca l'incolla, scrivi
+            <code>allow pasting</code> e riprova). Lo snippet carica <code>bee-ladybug@0.6.5</code>, osserva
+            <code>document.body</code> con soglia 5 e modifica otto volte un nodo di prova.</p>
+          <div class="bld-code">
+            <div class="bld-code-head">console<button class="bld-copy">Copia</button></div>
+            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.5/src/index.js'</span>)
+  .<span class="f">then</span>(({ BeeLadybugCore, AntAdapter }) =&gt; {
+    <span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
+    <span class="k">const</span> ant = <span class="k">new</span> <span class="f">AntAdapter</span>(bee, {
+      root: document.body,
+      threshold: 5,
+      windowMs: 1000
+    });
+    ant.<span class="f">attach</span>();
+    <span class="k">const</span> node = document.<span class="f">createElement</span>(<span class="s">'div'</span>);
+    node.id = <span class="s">'ant-demo'</span>;
+    document.body.<span class="f">appendChild</span>(node);
+    <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; 8; i++) node.dataset.n = <span class="f">String</span>(i);
+    Object.<span class="f">assign</span>(window, { bee, ant, node });
+  });</code></pre>
+          </div>
+          <p style="margin:0">Nel pannello compare un solo <code>High Mutation Rate on #ant-demo</code>.
+            <kbd>F8</kbd> scarica il report con la sezione <code>ant</code> e un valore <code>8/1000ms</code>. Il
+            pulsante <strong>ANT</strong> spegne il conteggio.</p>
+        </section>
+
+        <nav class="bld-pager" aria-label="Navigazione pagine">
+          <a href="#/bee-ladybug/adapter/css-hunt/"><small>Precedente</small>← CSSAdapter</a>
+          <a class="next" href="#/bee-ladybug/adapter/spider/"><small>Successivo</small>SpiderAdapter →</a>
+        </nav>
+      </main>
+
+      <aside class="bld-toc">
+        <p>In questa pagina</p>
+        <ul>
+          <li><a href="#uso">Uso base</a></li>
+          <li><a href="#conteggio">Cosa conta</a></li>
+          <li><a href="#opzioni">Opzioni</a></li>
+          <li><a href="#selettore">Il nome nel messaggio</a></li>
+          <li><a href="#root">Cambiare root</a></li>
+          <li><a href="#pacchetti">Cosa invia al Core</a></li>
+          <li><a href="#api">Metodi</a></li>
+          <li><a href="#report">Nel report (F8)</a></li>
+          <li><a href="#limiti">Limiti</a></li>
+          <li><a href="#prova">Prova in console</a></li>
+        </ul>
+      </aside>
+    </div>
+    <script>
+      (function () {
+        var root = document.currentScript.closest('.bld-docs');
+        root.querySelectorAll('.bld-copy').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var t = b.closest('.bld-code').querySelector('pre').innerText;
+            navigator.clipboard.writeText(t).then(function () {
+              b.textContent = 'Copiato ✓'; b.classList.add('ok');
+              setTimeout(function () { b.textContent = 'Copia'; b.classList.remove('ok') }, 1600)
+            });
+          });
+        });
+        var links = root.querySelectorAll('.bld-toc a');
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) {
+                links.forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('href') === '#' + e.target.id) })
+              }
+            })
+          }, { rootMargin: '-20% 0px -70% 0px' });
+          root.querySelectorAll('h2[id],section[id]').forEach(function (h) { io.observe(h) });
+        }
+      })();
+    </script>
+  </div>
+
+</html>
