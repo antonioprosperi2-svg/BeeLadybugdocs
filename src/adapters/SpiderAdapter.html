@@ -8,8 +8,8 @@
   <!--
   SEO suggerito (Yoast/RankMath):
   Title: SpiderAdapter: long task e risorse lente | Docs
-  Meta description: SpiderAdapter di BeeLadybug 0.6.15 osserva i long task oltre 50 ms e le risorse oltre 500 ms con PerformanceObserver. Il report F8 tiene fino a 40 righe per tipo.
-  Slug: /ladybug/adapter/spider/
+  Meta description: SpiderAdapter di BeeLadybug 0.6.16 osserva i long task oltre 50 ms e le risorse oltre 500 ms con PerformanceObserver. Il report F8 tiene fino a 40 righe per tipo.
+  Slug: /ladybug/adapter/spider
 
   VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
   Stesse classi della pagina Inizia (.bld-docs, .bld-code, .bld-copy, kbd, span.f / span.s).
@@ -721,7 +721,7 @@
         <li><a href="#/bee-ladybug/api/">API</a></li>
         <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
       </ul>
-      <span class="bld-ver">v0.6.15</span>
+      <span class="bld-ver">v0.6.16</span>
     </nav>
 
     <div class="bld-wrap">
@@ -731,7 +731,8 @@
           <h1>Spider<span>Adapter</span></h1>
           <p class="bld-lead">Usa il <code>PerformanceObserver</code> del browser. Segna i long task oltre
             <strong>50&nbsp;ms</strong> e le risorse che durano oltre <strong>500&nbsp;ms</strong>. Vede solo ciò che
-            arriva dopo <code>attach()</code>.</p>
+            arriva dopo <code>attach()</code>.
+          </p>
           <blockquote>Non disegna nulla sulla pagina. Il long task entra nella history, la risorsa lenta nell'elenco
             eventi, ed entrambi nel report.</blockquote>
         </header>
@@ -752,7 +753,8 @@
 spider.<span class="f">attach</span>();</code></pre>
         </div>
         <p>Senza bundler, nell'import usa <code>./node_modules/bee-ladybug/src/index.js</code>, come in
-          <a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a>.</p>
+          <a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a>.
+        </p>
 
         <h2 id="segnali">Cosa segnala</h2>
         <p>La soglia è esclusiva: una durata uguale al limite non conta. Il confronto usa il numero originale; nel
@@ -785,7 +787,8 @@ spider.<span class="f">attach</span>();</code></pre>
           </table>
         </div>
         <p>Nel report il long task si chiama <code>window</code>, <code>iframe</code> o <code>unknown</code>: è il
-          <code>containerType</code> della prima attribution, nient'altro. La risorsa si chiama con l'URL intero.</p>
+          <code>containerType</code> della prima attribution, nient'altro. La risorsa si chiama con l'URL intero.
+        </p>
 
         <h2 id="opzioni">Opzioni</h2>
         <p>Stanno in <code>SPIDER_ADAPTER_DEFAULTS</code>. Soglie assenti, a zero o non numeriche tornano al default. Si
@@ -821,7 +824,8 @@ spider.<span class="f">attach</span>();</code></pre>
 
         <h2 id="pacchetti">Cosa invia al Core</h2>
         <p>Il log di <code>attach()</code> nomina solo gli observer davvero partiti. Il formato generale è nel
-          <a href="https://beeenginejs.com/ladybug/concetti/">contratto <code>sendData</code></a>.</p>
+          <a href="https://beeenginejs.com/ladybug/concetti/">contratto <code>sendData</code></a>.
+        </p>
         <div class="bld-table">
           <table>
             <thead>
@@ -851,13 +855,15 @@ spider.<span class="f">attach</span>();</code></pre>
                 <td><code>log</code></td>
                 <td>Manca il tipo <code>longtask</code>, o <code>observe()</code> lancia</td>
                 <td><code>Long task detection non disponibile in questo browser</code>. Una volta, finché non fai
-                  <code>detach()</code>.</td>
+                  <code>detach()</code>.
+                </td>
               </tr>
               <tr>
                 <td><code>log</code></td>
                 <td>Manca il tipo <code>resource</code>, o <code>observe()</code> lancia</td>
                 <td><code>Rilevamento risorse lente non disponibile in questo browser</code>. Una volta, finché non fai
-                  <code>detach()</code>.</td>
+                  <code>detach()</code>.
+                </td>
               </tr>
               <tr>
                 <td><code>log</code></td>
@@ -900,20 +906,23 @@ spider.<span class="f">attach</span>();</code></pre>
               </tr>
               <tr>
                 <td><code>snapshot()</code></td>
-                <td>Le righe del report. <code>null</code> se l'adapter non è attaccato. Con il pulsante spento restituisce
+                <td>Le righe del report. <code>null</code> se l'adapter non è attaccato. Con il pulsante spento
+                  restituisce
                   ancora le righe già viste.</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>Le proprietà pubbliche sono <code>longTaskThreshold</code>, <code>resourceThreshold</code> e
-          <code>source</code>.</p>
+          <code>source</code>.
+        </p>
 
         <h2 id="report">Nel report (<kbd>F8</kbd>)</h2>
         <p>La sezione <code>spider</code> elenca prima i long task, poi le risorse. Ogni riga ha gravità
           <code>warn</code>. La regola è <code>longtask</code> o <code>resource</code>, il valore
           <code>90ms</code>. Dentro ogni elenco il più recente sta in cima. Il tetto è <strong>40</strong> long task e
-          <strong>40</strong> risorse: oltre, esce il più vecchio.</p>
+          <strong>40</strong> risorse: oltre, esce il più vecchio.
+        </p>
 
         <h2 id="limiti">Limiti</h2>
         <ul>
@@ -928,11 +937,12 @@ spider.<span class="f">attach</span>();</code></pre>
         <section class="bld-try" id="prova">
           <h3>▶ Prova in console</h3>
           <p>Apri una pagina qualsiasi, premi <kbd>F12</kbd> e incolla (se Chrome blocca l'incolla, scrivi
-            <code>allow pasting</code> e riprova). Lo snippet carica <code>bee-ladybug@0.6.15</code> e tiene occupato il
-            thread per 80&nbsp;ms, sopra la soglia di 50.</p>
+            <code>allow pasting</code> e riprova). Lo snippet carica <code>bee-ladybug@0.6.16</code> e tiene occupato il
+            thread per 80&nbsp;ms, sopra la soglia di 50.
+          </p>
           <div class="bld-code">
             <div class="bld-code-head">console<button class="bld-copy">Copia</button></div>
-            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.15/src/index.js'</span>)
+            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.16/src/index.js'</span>)
   .<span class="f">then</span>(({ BeeLadybugCore, SpiderAdapter }) =&gt; {
     <span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
     <span class="k">const</span> spider = <span class="k">new</span> <span class="f">SpiderAdapter</span>(bee);
@@ -944,7 +954,8 @@ spider.<span class="f">attach</span>();</code></pre>
           </div>
           <p style="margin:0">Il long task non compare tra gli eventi: sta nella history <code>longtask</code> e, con
             <kbd>F8</kbd>, nella sezione <code>spider</code> come <code>window</code> a circa <code>80ms</code>. Il
-            pulsante <strong>SPIDER</strong> smette di ascoltare e lascia la riga nel report.</p>
+            pulsante <strong>SPIDER</strong> smette di ascoltare e lascia la riga nel report.
+          </p>
         </section>
 
         <nav class="bld-pager" aria-label="Navigazione pagine">
