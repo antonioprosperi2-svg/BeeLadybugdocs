@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SpiderAdapter: long task e risorse lente | Docs</title>
+  <!--
+  SEO suggerito (Yoast/RankMath):
+  Title: SpiderAdapter: long task e risorse lente | Docs
+  Meta description: SpiderAdapter di BeeLadybug 0.6.15 osserva i long task oltre 50 ms e le risorse oltre 500 ms con PerformanceObserver. Il report F8 tiene fino a 40 righe per tipo.
+  Slug: /ladybug/adapter/spider/
+
+  VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
+  Stesse classi della pagina Inizia (.bld-docs, .bld-code, .bld-copy, kbd, span.f / span.s).
+-->
+  <style>
+    /* BeeLadybug Docs — foglio condiviso. Tutto sotto .bld-docs */
+    body:has(.bld-docs) {
+      background: #0b0b0d !important;
+      padding-top: 58px !important;
+      overflow-x: clip
+    }
+
+    body:has(.bld-docs) #masthead,
+    body:has(.bld-docs) .entry-header {
+      display: none !important
+    }
+
+    body:has(.bld-docs) .site.grid-container,
+    body:has(.bld-docs) .site-content,
+    body:has(.bld-docs) .content-area,
+    body:has(.bld-docs) .site-main,
+    body:has(.bld-docs) .inside-article,
+    body:has(.bld-docs) .entry-content {
+      max-width: none !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border: 0 !important
+    }
+
+    .bld-docs {
+      --bg: #0b0b0d;
+      --panel: #141418;
+      --line: #26262c;
+      --red: #E63946;
+      --red2: #ff5c69;
+      --cyan: #22d3ee;
+      --amber: #f5a524;
+      --txt: #e8e8ec;
+      --mut: #9a9aa6;
+      background: var(--bg);
+      color: var(--txt);
+      font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-image: radial-gradient(rgba(255, 255, 255, .035) 1.5px, transparent 1.6px);
+      background-size: 22px 22px;
+      border-radius: 0;
+      overflow-x: clip
+    }
+
+    .bld-docs * {
+      box-sizing: border-box
+    }
+
+    .bld-docs a {
+      color: var(--red2);
+      text-decoration: none
+    }
+
+    .bld-docs a:hover {
+      text-decoration: underline
+    }
+
+    .bld-docs code {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: .88em
+    }
+
+    .bld-docs :not(pre)>code {
+      background: #1d1d23;
+      color: var(--cyan);
+      padding: .1em .4em;
+      border-radius: 5px
+    }
+
+    .bld-docs .bld-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 14px 32px;
+      background: rgba(11, 11, 13, .92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .admin-bar .bld-docs .bld-nav {
+      top: 32px
+    }
+
+    @media screen and (max-width:782px) {
+      .admin-bar .bld-docs .bld-nav {
+        top: 46px
+      }
+    }
+
+    .bld-docs .bld-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--txt);
+      letter-spacing: .2px
+    }
+
+    .bld-docs .bld-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--red);
+      position: relative;
+      box-shadow: 0 0 14px rgba(230, 57, 70, .5)
+    }
+
+    .bld-docs .bld-dot:before,
+    .bld-docs .bld-dot:after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #000;
+      border-radius: 50%;
+      top: 6px;
+      left: 5px;
+      box-shadow: 7px 0 #000, 3px 6px #000
+    }
+
+    .bld-docs .bld-dot:after {
+      width: 1.5px;
+      height: 22px;
+      top: 0;
+      left: 10px;
+      border-radius: 0;
+      box-shadow: none
+    }
+
+    .bld-docs .bld-nav ul {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap
+    }
+
+    .bld-docs .bld-nav li a {
+      display: block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: var(--mut);
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .bld-docs .bld-nav li a:hover {
+      color: var(--txt);
+      background: #1b1b20;
+      text-decoration: none
+    }
+
+    .bld-docs .bld-nav li a.is-active {
+      color: #fff;
+      background: #C1121F;
+    }
+
+
+
+    .bld-docs .bld-ver {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--cyan);
+      border: 1px solid #164e5a;
+      padding: 3px 10px;
+      border-radius: 999px
+    }
+
+    .bld-docs .bld-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 48px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 32px 56px
+    }
+
+    .bld-docs .bld-hero {
+      padding: 8px 0 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px
+    }
+
+    .bld-docs .bld-eyebrow {
+      color: var(--red2);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase
+    }
+
+    .bld-docs h1 {
+      font-size: 44px;
+      line-height: 1.1;
+      margin: 10px 0 14px;
+      letter-spacing: -.8px
+    }
+
+    .bld-docs h1 span {
+      color: var(--red)
+    }
+
+    .bld-docs .bld-lead {
+      font-size: 19px;
+      color: #c9c9d2;
+      max-width: 680px;
+      margin: 0
+    }
+
+    .bld-docs blockquote {
+      margin: 20px 0 0;
+      padding: 12px 18px;
+      border-left: 3px solid var(--red);
+      background: #16161b;
+      color: var(--mut);
+      border-radius: 0 8px 8px 0;
+      font-style: italic
+    }
+
+    .bld-docs h2 {
+      font-size: 26px;
+      margin: 44px 0 12px;
+      scroll-margin-top: 80px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .bld-docs h2:before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 4px rgba(230, 57, 70, .15)
+    }
+
+    .bld-docs h3 {
+      font-size: 18px;
+      margin: 26px 0 8px;
+      color: #f2f2f5
+    }
+
+    .bld-docs p {
+      color: #cfcfd8
+    }
+
+    .bld-docs .bld-code {
+      position: relative;
+      margin: 14px 0 20px;
+      background: #08090b;
+      border: 1px solid #1c2a2f;
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .bld-docs .bld-code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: #0f1417;
+      border-bottom: 1px solid #1c2a2f;
+      font-size: 12px;
+      color: #6fb9c7;
+      font-family: ui-monospace, Menlo, monospace
+    }
+
+    .bld-docs .bld-copy {
+      background: transparent;
+      border: 1px solid #23414a;
+      color: var(--cyan);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer
+    }
+
+    .bld-docs .bld-copy:hover {
+      background: #0f2a31
+    }
+
+    .bld-docs .bld-copy.ok {
+      border-color: var(--red);
+      color: var(--red2)
+    }
+
+    .bld-docs pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: #d6f6fb;
+      line-height: 1.55
+    }
+
+    .bld-docs .k {
+      color: var(--red2)
+    }
+
+    .bld-docs .s {
+      color: #a7f3d0
+    }
+
+    .bld-docs .c {
+      color: #5b6b72;
+      font-style: italic
+    }
+
+    .bld-docs .f {
+      color: var(--cyan)
+    }
+
+    .bld-docs table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 15px;
+      background: var(--panel);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .bld-docs th,
+    .bld-docs td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .bld-docs th {
+      background: #1a1a20;
+      color: var(--mut);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .bld-docs kbd {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #1f1f25;
+      border: 1px solid #33333c;
+      border-bottom-width: 3px;
+      font: 600 13px ui-monospace, monospace;
+      color: #fff
+    }
+
+    .bld-docs .bld-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 16px 0
+    }
+
+    .bld-docs .bld-card {
+      display: block;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--txt);
+      transition: .15s
+    }
+
+    .bld-docs .bld-card:hover {
+      border-color: var(--red);
+      transform: translateY(-2px);
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(230, 57, 70, .12)
+    }
+
+    .bld-docs .bld-card b {
+      display: block;
+      font-size: 16px;
+      margin: 8px 0 4px
+    }
+
+    .bld-docs .bld-card small {
+      color: var(--mut);
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: block
+    }
+
+    .bld-docs .bld-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(230, 57, 70, .12);
+      color: var(--red2);
+      font-size: 17px
+    }
+
+    .bld-docs .bld-badge {
+      display: inline-block;
+      font: 600 11px ui-monospace, monospace;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f2a31;
+      color: var(--cyan);
+      margin-right: 4px
+    }
+
+    .bld-docs .bld-badge.warn {
+      background: #2e2108;
+      color: var(--amber)
+    }
+
+    .bld-docs .bld-badge.err {
+      background: #2e0e12;
+      color: var(--red2)
+    }
+
+    .bld-docs .bld-try {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, .08), rgba(230, 57, 70, .08));
+      border: 1px solid #1f3a40
+    }
+
+    .bld-docs .bld-try h3 {
+      margin-top: 0;
+      color: var(--cyan)
+    }
+
+    .bld-docs .bld-note {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #1a1410;
+      border: 1px solid #3a2a12;
+      color: #e9c98c;
+      font-size: 14.5px
+    }
+
+    .bld-docs .bld-toc {
+      position: sticky;
+      top: 84px;
+      align-self: start;
+      font-size: 14px
+    }
+
+    .bld-docs .bld-toc p {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--mut);
+      margin: 0 0 10px;
+      font-weight: 700
+    }
+
+    .bld-docs .bld-toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--line)
+    }
+
+    .bld-docs .bld-toc a {
+      display: block;
+      padding: 5px 14px;
+      color: var(--mut);
+      margin-left: -1px;
+      border-left: 2px solid transparent
+    }
+
+    .bld-docs .bld-toc a:hover,
+    .bld-docs .bld-toc a.is-on {
+      color: var(--txt);
+      border-left-color: var(--red);
+      text-decoration: none
+    }
+
+    .bld-docs .bld-pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line)
+    }
+
+    .bld-docs .bld-pager a {
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--txt)
+    }
+
+    .bld-docs .bld-pager a:hover {
+      border-color: var(--red);
+      text-decoration: none
+    }
+
+    .bld-docs .bld-pager small {
+      display: block;
+      color: var(--mut);
+      font-size: 12px
+    }
+
+    .bld-docs .bld-pager .next {
+      text-align: right;
+      grid-column: 2
+    }
+
+    .bld-docs .bld-pager .is-off {
+      opacity: .4;
+      pointer-events: none
+    }
+
+    @media(max-width:960px) {
+      .bld-docs .bld-wrap {
+        grid-template-columns: 1fr
+      }
+
+      .bld-docs .bld-toc {
+        display: none
+      }
+    }
+
+    @media(max-width:640px) {
+      .bld-docs .bld-nav {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 16px
+      }
+
+      .bld-docs .bld-nav ul {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        width: 100%
+      }
+
+      .bld-docs .bld-ver {
+        order: 1;
+        margin-left: auto
+      }
+
+      .bld-docs .bld-nav ul {
+        order: 2
+      }
+
+      .bld-docs .bld-wrap {
+        padding: 28px 16px
+      }
+
+      .bld-docs h1 {
+        font-size: 32px
+      }
+
+      .bld-docs .bld-lead {
+        font-size: 17px
+      }
+
+      .bld-docs table {
+        font-size: 13.5px
+      }
+
+      .bld-docs th,
+      .bld-docs td {
+        padding: 8px
+      }
+
+      .bld-docs .bld-pager {
+        grid-template-columns: 1fr
+      }
+
+      .bld-docs .bld-pager .next {
+        grid-column: 1
+      }
+    }
+
+    /* ===== Mobile / WordPress hardening ===== */
+    .bld-docs {
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+      width: 100%;
+      overflow-x: clip !important
+    }
+
+    .bld-docs *,
+    .bld-docs *:before,
+    .bld-docs *:after {
+      box-sizing: border-box !important;
+      max-width: 100%
+    }
+
+    .bld-docs .bld-wrap>*,
+    .bld-docs main,
+    .bld-docs .bld-card,
+    .bld-docs .bld-cards>*,
+    .bld-docs .bld-pager>*,
+    .bld-docs .bld-nav>* {
+      min-width: 0
+    }
+
+    .bld-docs .bld-code {
+      max-width: 100% !important;
+      min-width: 0
+    }
+
+    .bld-docs pre {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100% !important;
+      white-space: pre !important;
+      word-wrap: normal !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+      background: transparent !important;
+      border: 0 !important;
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      font-size: 13.5px !important;
+      color: #d6f6fb !important
+    }
+
+    .bld-docs pre code {
+      white-space: pre !important;
+      background: transparent !important;
+      padding: 0 !important;
+      color: inherit !important;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
+      display: block;
+      max-width: none
+    }
+
+    .bld-docs :not(pre)>code {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      white-space: normal !important
+    }
+
+    .bld-docs .bld-table {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      margin: 14px 0
+    }
+
+    .bld-docs .bld-table table {
+      margin: 0;
+      min-width: 420px
+    }
+
+    .bld-docs p,
+    .bld-docs li,
+    .bld-docs h1,
+    .bld-docs h2,
+    .bld-docs h3 {
+      overflow-wrap: break-word
+    }
+
+    .bld-docs a.soon {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+  </style>
+
+  <div class="bld-docs">
+    <nav class="bld-nav" aria-label="Documentazione BeeLadybug">
+      <a class="bld-logo" href="https://antonioprosperi2-svg.github.io/BeeLadybug-universal/"><span
+          class="bld-dot"></span>BeeLadybug <span style="color:var(--mut);font-weight:500">docs</span></a>
+      <ul>
+        <li><a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a></li>
+        <li><a class="is-active" href="#/bee-ladybug/adapter/" aria-current="page">Adapter</a></li>
+        <li><a href="#/bee-ladybug/api/">API</a></li>
+        <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
+      </ul>
+      <span class="bld-ver">v0.6.15</span>
+    </nav>
+
+    <div class="bld-wrap">
+      <main>
+        <header class="bld-hero">
+          <div class="bld-eyebrow">Adapter</div>
+          <h1>Spider<span>Adapter</span></h1>
+          <p class="bld-lead">Usa il <code>PerformanceObserver</code> del browser. Segna i long task oltre
+            <strong>50&nbsp;ms</strong> e le risorse che durano oltre <strong>500&nbsp;ms</strong>. Vede solo ciò che
+            arriva dopo <code>attach()</code>.</p>
+          <blockquote>Non disegna nulla sulla pagina. Il long task entra nella history, la risorsa lenta nell'elenco
+            eventi, ed entrambi nel report.</blockquote>
+        </header>
+
+        <h2 id="uso">Uso base</h2>
+        <p>Parte acceso. Nell'overlay il pulsante si chiama <strong>SPIDER</strong> e non ha un tasto rapido. Spegnerlo
+          stacca gli observer e tiene le righe già viste. <code>detach()</code> le cancella: un <code>attach()</code>
+          successivo riparte vuoto.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">app.js<button class="bld-copy">Copia</button></div>
+          <pre><code><span class="k">import</span> { BeeLadybugCore, SpiderAdapter } <span class="k">from</span> <span class="s">'bee-ladybug'</span>;
+
+<span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
+<span class="k">const</span> spider = <span class="k">new</span> <span class="f">SpiderAdapter</span>(bee, {
+  longTaskThreshold: 50,
+  resourceThreshold: 500
+});
+spider.<span class="f">attach</span>();</code></pre>
+        </div>
+        <p>Senza bundler, nell'import usa <code>./node_modules/bee-ladybug/src/index.js</code>, come in
+          <a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a>.</p>
+
+        <h2 id="segnali">Cosa segnala</h2>
+        <p>La soglia è esclusiva: una durata uguale al limite non conta. Il confronto usa il numero originale; nel
+          report e nel pacchetto la durata è arrotondata all'intero. <code>90.4</code> diventa <code>90</code>. Una
+          durata <code>NaN</code> o infinita si salta.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Segnale</th>
+                <th>Quando</th>
+                <th>Dove lo leggi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Long task</td>
+                <td>Un task del thread principale dura più di <code>longTaskThreshold</code> (default 50&nbsp;ms). Il
+                  browser lo emette già sopra i 50&nbsp;ms: la soglia alza quel pavimento.</td>
+                <td>Pacchetto <code>telemetry</code>, history <code>longtask</code>, sezione <code>spider</code> del
+                  report. Non entra nell'elenco eventi.</td>
+              </tr>
+              <tr>
+                <td>Risorsa lenta</td>
+                <td>Una risorsa (script, foglio, immagine, fetch) dura più di <code>resourceThreshold</code> (default
+                  500&nbsp;ms).</td>
+                <td>Un <code>warn</code> nell'elenco eventi e una riga nel report.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Nel report il long task si chiama <code>window</code>, <code>iframe</code> o <code>unknown</code>: è il
+          <code>containerType</code> della prima attribution, nient'altro. La risorsa si chiama con l'URL intero.</p>
+
+        <h2 id="opzioni">Opzioni</h2>
+        <p>Stanno in <code>SPIDER_ADAPTER_DEFAULTS</code>. Soglie assenti, a zero o non numeriche tornano al default. Si
+          fissano nel costruttore.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Opzione</th>
+                <th>Default</th>
+                <th>Effetto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>longTaskThreshold</code></td>
+                <td><code>50</code></td>
+                <td>Millisecondi oltre i quali un long task viene tenuto.</td>
+              </tr>
+              <tr>
+                <td><code>resourceThreshold</code></td>
+                <td><code>500</code></td>
+                <td>Millisecondi oltre i quali una risorsa viene tenuta.</td>
+              </tr>
+              <tr>
+                <td><code>source</code></td>
+                <td><code>'spider'</code></td>
+                <td>Il <code>source</code> di tutti i pacchetti.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="pacchetti">Cosa invia al Core</h2>
+        <p>Il log di <code>attach()</code> nomina solo gli observer davvero partiti. Il formato generale è nel
+          <a href="https://beeenginejs.com/ladybug/concetti/">contratto <code>sendData</code></a>.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Quando</th>
+                <th>Messaggio o campi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>log</code></td>
+                <td>Partono entrambi</td>
+                <td><code>SpiderAdapter attached. Watching long tasks and slow resources.</code></td>
+              </tr>
+              <tr>
+                <td><code>log</code></td>
+                <td>Solo i long task</td>
+                <td><code>SpiderAdapter attached. Watching long tasks.</code></td>
+              </tr>
+              <tr>
+                <td><code>log</code></td>
+                <td>Solo le risorse</td>
+                <td><code>SpiderAdapter attached. Watching slow resources.</code></td>
+              </tr>
+              <tr>
+                <td><code>log</code></td>
+                <td>Manca il tipo <code>longtask</code>, o <code>observe()</code> lancia</td>
+                <td><code>Long task detection non disponibile in questo browser</code>. Una volta, finché non fai
+                  <code>detach()</code>.</td>
+              </tr>
+              <tr>
+                <td><code>log</code></td>
+                <td>Manca il tipo <code>resource</code>, o <code>observe()</code> lancia</td>
+                <td><code>Rilevamento risorse lente non disponibile in questo browser</code>. Una volta, finché non fai
+                  <code>detach()</code>.</td>
+              </tr>
+              <tr>
+                <td><code>log</code></td>
+                <td>Manca <code>PerformanceObserver</code></td>
+                <td><code>PerformanceObserver assente: long task e risorse lente non sono osservati.</code> Da solo:
+                  niente «Watching» e niente le due frasi sopra.</td>
+              </tr>
+              <tr>
+                <td><code>telemetry</code></td>
+                <td>Long task sopra soglia</td>
+                <td><code>kind: 'longtask'</code>, <code>duration</code> arrotondata, <code>attribution</code>.</td>
+              </tr>
+              <tr>
+                <td><code>warn</code></td>
+                <td>Risorsa sopra soglia</td>
+                <td><code>Risorsa lenta: https://cdn.example/slow.js (640ms)</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="api">Metodi</h2>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Metodo</th>
+                <th>Cosa fa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>attach()</code></td>
+                <td>Si registra come <code>spider</code>, etichetta <code>SPIDER</code>, senza tasto, e accende gli
+                  observer disponibili. Restituisce l'adapter.</td>
+              </tr>
+              <tr>
+                <td><code>detach()</code></td>
+                <td>Spegne gli observer, svuota lo storico, azzera i log «già scritto» e si toglie dal Core.</td>
+              </tr>
+              <tr>
+                <td><code>snapshot()</code></td>
+                <td>Le righe del report. <code>null</code> se l'adapter non è attaccato. Con il pulsante spento restituisce
+                  ancora le righe già viste.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Le proprietà pubbliche sono <code>longTaskThreshold</code>, <code>resourceThreshold</code> e
+          <code>source</code>.</p>
+
+        <h2 id="report">Nel report (<kbd>F8</kbd>)</h2>
+        <p>La sezione <code>spider</code> elenca prima i long task, poi le risorse. Ogni riga ha gravità
+          <code>warn</code>. La regola è <code>longtask</code> o <code>resource</code>, il valore
+          <code>90ms</code>. Dentro ogni elenco il più recente sta in cima. Il tetto è <strong>40</strong> long task e
+          <strong>40</strong> risorse: oltre, esce il più vecchio.</p>
+
+        <h2 id="limiti">Limiti</h2>
+        <ul>
+          <li>Niente storico precedente: una risorsa già scaricata prima di <code>attach()</code> non compare.</li>
+          <li>Il nome del long task è solo <code>window</code>, <code>iframe</code> o <code>unknown</code>. Non c'è lo
+            script che ha bloccato il thread.</li>
+          <li>Chrome manda i long task. Se il browser non ha quel tipo, resta il log di indisponibilità e le risorse, se
+            ci sono, continuano.</li>
+          <li>Un <code>90.4</code> sopra soglia passa e in report si legge <code>90ms</code>.</li>
+        </ul>
+
+        <section class="bld-try" id="prova">
+          <h3>▶ Prova in console</h3>
+          <p>Apri una pagina qualsiasi, premi <kbd>F12</kbd> e incolla (se Chrome blocca l'incolla, scrivi
+            <code>allow pasting</code> e riprova). Lo snippet carica <code>bee-ladybug@0.6.15</code> e tiene occupato il
+            thread per 80&nbsp;ms, sopra la soglia di 50.</p>
+          <div class="bld-code">
+            <div class="bld-code-head">console<button class="bld-copy">Copia</button></div>
+            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.15/src/index.js'</span>)
+  .<span class="f">then</span>(({ BeeLadybugCore, SpiderAdapter }) =&gt; {
+    <span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
+    <span class="k">const</span> spider = <span class="k">new</span> <span class="f">SpiderAdapter</span>(bee);
+    spider.<span class="f">attach</span>();
+    <span class="k">const</span> start = performance.<span class="f">now</span>();
+    <span class="k">while</span> (performance.<span class="f">now</span>() - start &lt; 80) {}
+    Object.<span class="f">assign</span>(window, { bee, spider });
+  });</code></pre>
+          </div>
+          <p style="margin:0">Il long task non compare tra gli eventi: sta nella history <code>longtask</code> e, con
+            <kbd>F8</kbd>, nella sezione <code>spider</code> come <code>window</code> a circa <code>80ms</code>. Il
+            pulsante <strong>SPIDER</strong> smette di ascoltare e lascia la riga nel report.</p>
+        </section>
+
+        <nav class="bld-pager" aria-label="Navigazione pagine">
+          <a href="#/bee-ladybug/adapter/ant/"><small>Precedente</small>← AntAdapter</a>
+          <a class="next" href="#/bee-ladybug/adapter/python/"><small>Successivo</small>PythonBridge →</a>
+        </nav>
+      </main>
+
+      <aside class="bld-toc">
+        <p>In questa pagina</p>
+        <ul>
+          <li><a href="#uso">Uso base</a></li>
+          <li><a href="#segnali">Cosa segnala</a></li>
+          <li><a href="#opzioni">Opzioni</a></li>
+          <li><a href="#pacchetti">Cosa invia al Core</a></li>
+          <li><a href="#api">Metodi</a></li>
+          <li><a href="#report">Nel report (F8)</a></li>
+          <li><a href="#limiti">Limiti</a></li>
+          <li><a href="#prova">Prova in console</a></li>
+        </ul>
+      </aside>
+    </div>
+    <script>
+      (function () {
+        var root = document.currentScript.closest('.bld-docs');
+        root.querySelectorAll('.bld-copy').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var t = b.closest('.bld-code').querySelector('pre').innerText;
+            navigator.clipboard.writeText(t).then(function () {
+              b.textContent = 'Copiato ✓'; b.classList.add('ok');
+              setTimeout(function () { b.textContent = 'Copia'; b.classList.remove('ok') }, 1600)
+            });
+          });
+        });
+        var links = root.querySelectorAll('.bld-toc a');
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) {
+                links.forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('href') === '#' + e.target.id) })
+              }
+            })
+          }, { rootMargin: '-20% 0px -70% 0px' });
+          root.querySelectorAll('h2[id],section[id]').forEach(function (h) { io.observe(h) });
+        }
+      })();
+    </script>
+  </div>
+
+</html>
