@@ -8,7 +8,7 @@
   <!--
   SEO suggerito (Yoast/RankMath):
   Title: CSSAdapter: CSS hunt, !important, overflow e stacking context | Docs
-  Meta description: CSSAdapter di BeeLadybug 0.6.15: caccia CSS con F6, scansione pagina con S, pin con P. Rileva overflow viewport, click bloccati, z-index intrappolati, testo invisibile, immagini distorte e !important.
+  Meta description: CSSAdapter di BeeLadybug 0.6.15: caccia CSS con F6, scansione con S, pin con P. Errore solo per overflow visibile, testo invisibile e immagini distorte. Il click bloccato è un warning da verificare. Stacking, !important e margini negativi sono info.
   Slug: /ladybug/adapter/css-hunt/
 
   VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
@@ -728,10 +728,11 @@
         <header class="bld-hero">
           <div class="bld-eyebrow">Adapter</div>
           <h1>CSS<span>Adapter</span></h1>
-          <p class="bld-lead">La caccia ai bug CSS (<kbd>F6</kbd>). Passa il mouse su un elemento o premi <kbd>S</kbd>
-            per trovare sforamenti del viewport, click bloccati da overlay o pseudo-elementi, <code>z-index</code>
-            intrappolati in uno stacking context, testo invisibile, immagini deformate e regole
-            <code>!important</code>.
+          <p class="bld-lead">La caccia ai bug CSS (<kbd>F6</kbd>). Passa il mouse su un elemento o premi <kbd>S</kbd>.
+            Un <strong>errore</strong> è solo ciò che si vede: un overflow fuori dallo schermo, un testo invisibile,
+            un'immagine
+            deformata. Il click coperto è un <strong>warning</strong> da verificare. Stacking context,
+            <code>!important</code> e margini negativi restano <strong>info</strong>.
           </p>
           <blockquote>Il Core non legge un solo foglio di stile. Riceve solo pacchetti, righe cliccabili e cause
             raggruppate.</blockquote>
@@ -796,11 +797,12 @@ css.<span class="f">attach</span>();
         </p>
 
         <h2 id="controlli">Cosa rileva</h2>
-        <p>In hover (<kbd>F6</kbd>), nella scansione (<kbd>S</kbd>) e nel report (<kbd>F8</kbd>), l'adapter esegue sei
-          controlli in ordine di gravità (<code>rank</code> da <code>0</code> a <code>6</code>), saltando sempre i nodi
+        <p>In hover (<kbd>F6</kbd>), nella scansione (<kbd>S</kbd>) e nel report (<kbd>F8</kbd>) l'adapter salta i nodi
           nascosti (<code>display: none</code>, <code>visibility: hidden</code>, box <code>0×0</code>), la barra
           <code>#wpadminbar</code>, i tag <code>script</code>/<code>style</code>/<code>link</code>/<code>meta</code> e
-          l'interfaccia di BeeLadybug:
+          l'interfaccia di BeeLadybug. Salta anche un elemento <code>aria-hidden="true"</code> (o un suo antenato) e un
+          testo da screen reader: larghezza o altezza di al massimo 1&nbsp;px, con <code>clip</code> o
+          <code>clip-path</code>.
         </p>
         <div class="bld-table">
           <table>
@@ -814,69 +816,80 @@ css.<span class="f">attach</span>();
             <tbody>
               <tr>
                 <td><strong>Overflow viewport</strong></td>
-                <td><code>error</code> (rank 0)</td>
+                <td><code>error</code>, oppure <code>info</code> dentro uno scroller</td>
                 <td>Segnala gli elementi che escono a sinistra (<code>rect.left &lt; -1</code>) o a destra
-                  (<code>rect.right &gt; clientWidth + 1</code>). <code>keepOverflowCauses</code> scarta i genitori che
-                  fanno solo da eco a un figlio (±2&nbsp;px) o la cui larghezza ci sta nel viewport.</td>
+                  (<code>rect.right &gt; clientWidth + 1</code>). Un antenato con
+                  <code>overflow: hidden</code>, <code>auto</code>, <code>scroll</code> o <code>clip</code> abbassa la
+                  riga a <code>info</code>. I genitori che fanno solo da eco a un figlio (±2&nbsp;px), o la cui
+                  larghezza
+                  ci sta nel viewport, non entrano.
+                </td>
               </tr>
               <tr>
-                <td><strong>Click bloccato</strong></td>
-                <td><code>error</code> (rank 1)</td>
-                <td>Controlla il centro dell'elemento con <code>document.elementFromPoint(x, y)</code> e i
-                  pseudo-elementi <code>::before</code> / <code>::after</code> fissi o assoluti su <code>html</code> e
-                  <code>body</code>. Se un altro nodo copre il punto, raggruppa per causa (es.
-                  <code>body::after blocks clicks on 10 elements</code>).
+                <td><strong>Click coperto</strong></td>
+                <td><code>warn</code></td>
+                <td>Guarda il centro dell'elemento con <code>elementFromPoint</code> e i pseudo
+                  <code>::before</code> / <code>::after</code> su <code>html</code> e <code>body</code>. Il testo è
+                  <code>possible click blocked (verify)</code>. Non conta se a coprire è un figlio, un antenato, una
+                  forma SVG (<code>svg</code>, <code>path</code>, <code>circle</code>, <code>ellipse</code>,
+                  <code>rect</code>, <code>polygon</code>) o il chrome di BeeLadybug. Un banner il cui id o classe
+                  contiene <code>cookie</code>, <code>consent</code>, <code>onetrust</code>, <code>ot-sdk</code> o
+                  <code>cookiebot</code> non è un click coperto: nel report resta una sola riga info,
+                  <code>cookie banner open, covering page</code>.
                 </td>
               </tr>
               <tr>
                 <td><strong>Stacking context</strong></td>
-                <td><code>error</code> (rank 1) / <code>info</code> (rank 6)</td>
-                <td>Se un elemento ha <code>z-index</code> diverso da <code>auto</code>, risale gli antenati cercando
-                  chi crea uno stacking context (<code>transform</code>, <code>opacity &lt; 1</code>,
-                  <code>filter</code>, oppure <code>position !== 'static'</code> con <code>z-index !== 'auto'</code>) e
-                  raggruppa i figli intrappolati. <code>will-change: transform / opacity</code> viene segnalato come
-                  nota grigia (<code>info</code>), non come errore.
+                <td><code>info</code>, <code>error</code> solo se il centro è davvero coperto</td>
+                <td>Se l'elemento ha <code>z-index</code> diverso da <code>auto</code>, risale gli antenati
+                  (<code>transform</code>, <code>opacity &lt; 1</code>, <code>filter</code>, oppure
+                  <code>position</code> non <code>static</code> con <code>z-index</code> non <code>auto</code>).
+                  Diventa errore solo quando <code>elementFromPoint</code> trova un altro nodo sul centro.
+                  <code>will-change: transform</code> o <code>opacity</code> resta una nota <code>info</code>.
                 </td>
               </tr>
               <tr>
                 <td><strong>Testo invisibile</strong></td>
-                <td><code>error</code> (rank 2)</td>
+                <td><code>error</code></td>
                 <td>Su elementi con testo proprio (o <code>button</code>, <code>a</code>, <code>label</code>,
-                  <code>input</code>, <code>textarea</code>) controlla: <code>opacity: 0</code> (anche ereditata da un
-                  antenato), colore con alpha <code>0</code> (<code>transparent</code>, <code>rgba(..., 0)</code>) e
-                  colore quasi identico allo sfondo dietro (scarto RGB &lt; 2 e alpha &lt; 0.05). Colori in sintassi non
-                  RGB (<code>oklch</code>, <code>lab</code>, <code>color()</code>, <code>color-mix()</code>) non
-                  generano falsi positivi.
+                  <code>input</code>, <code>textarea</code>) controlla <code>opacity: 0</code>, un colore con alpha
+                  <code>0</code> e un colore quasi identico allo sfondo (scarto RGB &lt; 2 e alpha &lt; 0.05).
+                  <code>oklch</code>, <code>lab</code>, <code>color()</code> e <code>color-mix()</code> non generano
+                  falsi positivi. Dentro uno scroller non viene segnalato.
                 </td>
               </tr>
               <tr>
                 <td><strong>Immagine distorta</strong></td>
-                <td><code>error</code> (rank 3)</td>
-                <td>Su <code>&lt;img&gt;</code> con <code>object-fit: fill</code> (il default CSS), confronta le
-                  proporzioni del file (<code>naturalWidth / naturalHeight</code>) con quelle del box renderizzato
-                  (<code>getBoundingClientRect</code>). Segnala errore se differiscono di oltre il <strong>5%</strong>.
+                <td><code>error</code></td>
+                <td>Su <code>&lt;img&gt;</code> con <code>object-fit: fill</code> confronta il file
+                  (<code>naturalWidth / naturalHeight</code>) con il box disegnato. Errore oltre il
+                  <strong>5%</strong>. Un'immagine <code>loading="lazy"</code> non ancora caricata ha
+                  <code>naturalWidth</code> 0 e non entra.
                 </td>
               </tr>
               <tr>
                 <td><strong>Regole <code>!important</code></strong></td>
-                <td><code>warn</code> (rank 4)</td>
-                <td>Legge i fogli di stile attivi in <code>document.styleSheets</code> (saltando quelli con
-                  <code>disabled === true</code> o con <code>media</code> che non corrisponde) e trova le proprietà con
-                  priorità <code>important</code> che matchano l'elemento, indicando anche il foglio sorgente.
+                <td><code>info</code></td>
+                <td>Legge i fogli attivi, saltando <code>disabled</code> e i <code>media</code> che non coincidono.
+                  I quattro lati fisici della stessa dichiarazione tornano uno shorthand
+                  (<code>margin</code>, <code>padding</code>, <code>inset</code>). Se manca un lato, resta il longhand.
+                  <code>border</code> si ricompone solo quando i quattro lati sono uguali. In Inspect la riga indica
+                  anche il foglio (<code>@ …</code>).
                 </td>
               </tr>
               <tr>
                 <td><strong>Margine negativo</strong></td>
-                <td><code>warn</code> (rank 5)</td>
-                <td>Segnala qualunque lato (<code>margin-top/right/bottom/left</code>) con valore finito minore di
-                  <code>0</code>.
+                <td><code>info</code></td>
+                <td>Un lato <code>margin-top/right/bottom/left</code> minore di 0. Dentro uno scroller non viene
+                  segnalato.
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>Un foglio di stile cross-origin che non permette la lettura di <code>cssRules</code> non viene contato come
-          errore: produce una sola nota informativa grigia (<code>unreadable sheet: …</code>) per foglio.</p>
+        <p>Un foglio cross-origin illeggibile non è un errore: una sola nota <code>unreadable sheet: …</code> per
+          foglio. La stessa coppia selettore + problema, ripetuta, diventa una riga con il conteggio
+          (<code>×40</code>). <kbd>S</kbd> mostra i primi <code>maxScan</code> gruppi.</p>
 
         <h2 id="opzioni">Opzioni</h2>
         <p>I valori predefiniti sono esportati anche in <code>CSS_ADAPTER_DEFAULTS</code>.</p>
@@ -944,10 +957,13 @@ css.<span class="f">attach</span>();
           <code>pointer-events: none</code>. Se nascondi l'overlay con <kbd>F2</kbd>, anche i due riquadri spariscono.
         </p>
         <ul>
-          <li><strong>Issues (in alto nel pannello):</strong> tiene fino a <code>maxIssues</code> cause raggruppate
-            (overflow, click bloccati, stacking context) più le note sui fogli cross-origin e <code>will-change</code>.
-            Non scorre via con la console; cliccando una causa si espandono gli elementi coinvolti e cliccandone uno
-            l'adapter ci scorre sopra e lo contorna in rosso.</li>
+          <li><strong>Issues (in alto nel pannello):</strong> fino a <code>maxIssues</code> cause. In rosso restano
+            l'overflow visibile e lo stacking davvero coperto. In warning c'è
+            <code>possible click blocked (verify)</code>. In nota grigia: overflow dentro uno scroller, stacking non
+            coperto, <code>will-change</code> e fogli illeggibili. Il banner cookie sta in Inspect e nel report, non in
+            questa lista. Un clic sulla causa espande gli elementi; un clic sull'elemento li scorre al centro e li
+            contorna in rosso.
+          </li>
           <li><strong>Inspect:</strong> mostra i dettagli dell'elemento in hover (o i primi <code>maxScan</code> gruppi
             dopo <kbd>S</kbd>). Cliccando una riga si fissa il riquadro rosso sull'elemento.</li>
         </ul>
@@ -982,9 +998,14 @@ css.<span class="f">attach</span>();
               </tr>
               <tr>
                 <td><code>error</code> / <code>warn</code></td>
-                <td>Hover su un elemento con problemi</td>
-                <td>Un pacchetto per problema (es. <code>div.hero  overflows viewport (right +120px)</code>), limitato
-                  da <code>issueWindow</code> (uno ogni 5&nbsp;s per coppia elemento/problema).</td>
+                <td>Hover su un errore o su un warning</td>
+                <td>Un pacchetto per problema visibile (es.
+                  <code>div.hero  overflows viewport (right +120px)</code> o
+                  <code>possible click blocked (verify)</code>). Le righe <code>info</code>
+                  (<code>!important</code>, margine negativo, stacking non coperto) restano in Inspect e nel report e
+                  non entrano nell'elenco eventi. Stesso elemento e stesso testo: al massimo una volta ogni
+                  5&nbsp;secondi.
+                </td>
               </tr>
               <tr>
                 <td><code>warn</code></td>
@@ -1038,8 +1059,8 @@ css.<span class="f">attach</span>();
                 <td><code>snapshot()</code></td>
                 <td>Esegue una scansione completa e silenziosa per il report (<kbd>F8</kbd>), <strong>anche con la
                     caccia spenta</strong>, senza toccare log, pin o pannelli. Restituisce fino a <strong>80</strong>
-                  righe ordinate per gravità (<code>error</code> → <code>warn</code> → <code>ok</code>), oppure
-                  <code>null</code> se l'adapter non è attaccato.
+                  righe ordinate per gravità (<code>error</code> → <code>warn</code> → <code>info</code> →
+                  <code>ok</code>), oppure <code>null</code> se l'adapter non è attaccato.
                 </td>
               </tr>
               <tr>
@@ -1052,10 +1073,16 @@ css.<span class="f">attach</span>();
 
         <h2 id="report">Nel report (<kbd>F8</kbd>)</h2>
         <p>Quando premi <kbd>F8</kbd> o chiami <code>bee.exportReport()</code>, <code>snapshot()</code> popola la
-          sezione <code>css</code> del report anche se non hai mai acceso <kbd>F6</kbd>. Le cause vengono prima
-          raggruppate tutte e solo dopo l'ordinamento per gravità vengono tagliate al limite di <strong>80
-            righe</strong>, così le note informative (<code>will-change</code>, <code>unreadable sheet</code>) non
-          possono mai far scartare un errore reale.</p>
+          sezione <code>css</code> anche se non hai mai acceso <kbd>F6</kbd>. Le cause si raggruppano prima del taglio:
+          il tetto di <strong>80 righe</strong> arriva dopo l'ordine <code>error</code> → <code>warn</code> →
+          <code>info</code> → <code>ok</code>, così una nota non butta fuori un errore. Nel file HTML le righe
+          <code>info</code> restano nascoste finché non premi <strong>mostra info (N)</strong>. La stessa regola
+          <code>!important</code> su più elementi è una riga sola, con l'elenco dentro un
+          <code>&lt;details&gt;</code>. Il JSON tiene una riga per elemento. Un controllo «salta al contenuto»
+          invisibile
+          solo fino al focus (selettore che contiene <code>skip</code> e testo con <code>opacity: 0</code>) non entra
+          in quel file.
+        </p>
         <div class="bld-table">
           <table>
             <thead>
@@ -1068,18 +1095,20 @@ css.<span class="f">attach</span>();
             <tbody>
               <tr>
                 <td><code>overflow</code></td>
-                <td><code>error</code></td>
-                <td><code>article#bleed overflows viewport</code></td>
+                <td><code>error</code> o <code>info</code></td>
+                <td><code>article#bleed overflows viewport</code>. <code>info</code> se l'elemento sta in uno scroller.
+                </td>
               </tr>
               <tr>
                 <td><code>click blocked</code></td>
-                <td><code>error</code></td>
-                <td><code>div#mask blocks clicks on 2 elements</code></td>
+                <td><code>warn</code></td>
+                <td><code>possible click blocked (verify)</code></td>
               </tr>
               <tr>
                 <td><code>stacking context</code></td>
-                <td><code>error</code></td>
-                <td><code>div#hero creates stacking context (transform) - z-index of 1 child is trapped</code></td>
+                <td><code>info</code> o <code>error</code></td>
+                <td><code>div#hero creates stacking context (transform) - z-index of 1 child is trapped</code>. Errore
+                  solo se il centro dell'elemento è coperto.</td>
               </tr>
               <tr>
                 <td><code>invisible text</code></td>
@@ -1093,17 +1122,23 @@ css.<span class="f">attach</span>();
               </tr>
               <tr>
                 <td><code>!important</code></td>
-                <td><code>warn</code></td>
-                <td><code>!important .hot { color: red } ×2</code></td>
+                <td><code>info</code></td>
+                <td><code>!important .hot { margin: 0px }</code>. Nel file HTML, più elementi con la stessa regola
+                  stanno in un solo <code>&lt;details&gt;</code>.</td>
               </tr>
               <tr>
                 <td><code>negative margin</code></td>
-                <td><code>warn</code></td>
+                <td><code>info</code></td>
                 <td><code>negative margin margin-left: -8px</code></td>
               </tr>
               <tr>
+                <td><code>cookie banner open, covering page</code></td>
+                <td><code>info</code></td>
+                <td>Una riga per il banner aperto, al posto dei click coperti che avrebbe generato.</td>
+              </tr>
+              <tr>
                 <td><code>will-change</code></td>
-                <td><code>ok</code></td>
+                <td><code>info</code></td>
                 <td><code>div#hint will-change: opacity — z-index of 1 child stays in this layer</code></td>
               </tr>
               <tr>
@@ -1117,17 +1152,15 @@ css.<span class="f">attach</span>();
 
         <h2 id="limiti">Limiti</h2>
         <ul>
-          <li><strong> Proprietà abbreviate con <code>!important</code>:</strong> il CSSOM del browser espande le
-            shorthand (es. <code>margin: 0 !important</code>) nelle singole proprietà longhand
-            (<code>margin-top</code>, <code>margin-right</code>, <code>margin-bottom</code>, <code>margin-left</code>),
-            quindi ognuna produce una propria voce.</li>
-          <li><strong>Contenitori con <code>overflow: hidden / auto</code>:</strong> lo sforamento è misurato rispetto
-            alla larghezza del viewport (<code>documentElement.clientWidth</code>); elementi posizionati fuori schermo
-            dentro un carosello o un drawer chiuso possono comparire tra gli overflow.</li>
-          <li><strong>Blocco del click al centro:</strong> <code>pushBlockers</code> campiona il punto centrale del
-            rettangolo dell'elemento e i pseudo-elementi <code>::before</code> / <code>::after</code> su
-            <code>html</code> e <code>body</code>.
+          <li><strong>Shorthand <code>!important</code>:</strong> i quattro lati della stessa dichiarazione tornano
+            <code>margin</code>, <code>padding</code> o <code>inset</code>. Se manca un lato, quel lato resta longhand.
+            <code>border</code> si unisce solo quando i quattro lati sono uguali. Due fogli diversi restano due righe.
           </li>
+          <li><strong>Scroller:</strong> lo sforamento si misura ancora sulla larghezza del viewport. Un pezzo di
+            carosello fuori schermo compare, con gravità <code>info</code>. Il margine negativo e il testo invisibile,
+            dentro lo stesso scroller, non compaiono.</li>
+          <li><strong>Click al centro:</strong> il test usa il centro del rettangolo. Un overlay che copre solo un
+            angolo può sfuggire. Figlio, antenato e forme SVG non contano come copertura.</li>
           <li><strong>Sfondi complessi:</strong> il confronto di contrasto (<code>paintBehind</code>) legge
             <code>backgroundColor</code> lungo gli antenati; non valuta immagini di sfondo o gradienti CSS.
           </li>
@@ -1158,8 +1191,8 @@ css.<span class="f">attach</span>();
         </section>
 
         <nav class="bld-pager" aria-label="Navigazione pagine">
-          <a href="#/bee-ladybug/adapter/webdom/"><small>Precedente</small>← WebDOMAdapter</a>
-          <a class="next" href="#/bee-ladybug/adapter/ant/"><small>Successivo</small>AntAdapter →</a>
+          <a href="https://beeenginejs.com/ladybug/adapter-webdom/"><small>Precedente</small>← WebDOMAdapter</a>
+          <a class="next" href="https://beeenginejs.com/ladybug/adapter-ant/"><small>Successivo</small>AntAdapter →</a>
         </nav>
       </main>
 
