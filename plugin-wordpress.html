@@ -1,0 +1,1031 @@
+<!--
+  SEO suggerito (Yoast/RankMath):
+  Title: BeeLadybug per WordPress: scarica il plugin | Docs
+  Meta description: Scarica BeeLadybug 1.0.0, il plugin WordPress che apre l'inspector dalla barra di amministrazione. Solo gli amministratori lo vedono. Report HTML in locale, GPLv2 o successiva.
+  Slug: /ladybug/plugin/
+
+  VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
+  Contenuto Ladybug, slug plugin. Senza html, head e body.
+-->
+<style>
+  /* BeeLadybug Docs — foglio condiviso. Tutto sotto .bld-docs */
+  body:has(.bld-docs) {
+    background: #0b0b0d !important;
+    padding-top: 58px !important;
+    overflow-x: clip
+  }
+
+  body:has(.bld-docs) #masthead,
+  body:has(.bld-docs) .entry-header {
+    display: none !important
+  }
+
+  body:has(.bld-docs) .site.grid-container,
+  body:has(.bld-docs) .site-content,
+  body:has(.bld-docs) .content-area,
+  body:has(.bld-docs) .site-main,
+  body:has(.bld-docs) .inside-article,
+  body:has(.bld-docs) .entry-content {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important
+  }
+
+  .bld-docs {
+    --bg: #0b0b0d;
+    --panel: #141418;
+    --line: #26262c;
+    --red: #E63946;
+    --red2: #ff5c69;
+    --cyan: #22d3ee;
+    --amber: #f5a524;
+    --txt: #e8e8ec;
+    --mut: #9a9aa6;
+    background: var(--bg);
+    color: var(--txt);
+    font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-image: radial-gradient(rgba(255, 255, 255, .035) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
+    border-radius: 0;
+    overflow-x: clip
+  }
+
+  .bld-docs * {
+    box-sizing: border-box
+  }
+
+  .bld-docs a {
+    color: var(--red2);
+    text-decoration: none
+  }
+
+  .bld-docs a:hover {
+    text-decoration: underline
+  }
+
+  .bld-docs code {
+    font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: .88em
+  }
+
+  .bld-docs :not(pre)>code {
+    background: #1d1d23;
+    color: var(--cyan);
+    padding: .1em .4em;
+    border-radius: 5px
+  }
+
+  .bld-docs .bld-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 14px 32px;
+    background: rgba(11, 11, 13, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line)
+  }
+
+  .admin-bar .bld-docs .bld-nav {
+    top: 32px
+  }
+
+  @media screen and (max-width:782px) {
+    .admin-bar .bld-docs .bld-nav {
+      top: 46px
+    }
+  }
+
+  .bld-docs .bld-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    color: var(--txt);
+    letter-spacing: .2px
+  }
+
+  .bld-docs .bld-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--red);
+    position: relative;
+    box-shadow: 0 0 14px rgba(230, 57, 70, .5)
+  }
+
+  .bld-docs .bld-dot:before,
+  .bld-docs .bld-dot:after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #000;
+    border-radius: 50%;
+    top: 6px;
+    left: 5px;
+    box-shadow: 7px 0 #000, 3px 6px #000
+  }
+
+  .bld-docs .bld-dot:after {
+    width: 1.5px;
+    height: 22px;
+    top: 0;
+    left: 10px;
+    border-radius: 0;
+    box-shadow: none
+  }
+
+  .bld-docs .bld-nav ul {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap
+  }
+
+  .bld-docs .bld-nav li a {
+    display: block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: var(--mut);
+    font-weight: 600;
+    font-size: 14px
+  }
+
+  .bld-docs .bld-nav li a:hover {
+    color: var(--txt);
+    background: #1b1b20;
+    text-decoration: none
+  }
+
+  .bld-docs .bld-nav li a.is-active {
+    color: #fff;
+    background: #C1121F;
+  }
+
+
+
+  .bld-docs .bld-ver {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--cyan);
+    border: 1px solid #164e5a;
+    padding: 3px 10px;
+    border-radius: 999px
+  }
+
+  .bld-docs .bld-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 48px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 32px 56px
+  }
+
+  .bld-docs .bld-hero {
+    padding: 8px 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px
+  }
+
+  .bld-docs .bld-eyebrow {
+    color: var(--red2);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase
+  }
+
+  .bld-docs h1 {
+    font-size: 44px;
+    line-height: 1.1;
+    margin: 10px 0 14px;
+    letter-spacing: -.8px
+  }
+
+  .bld-docs h1 span {
+    color: var(--red)
+  }
+
+  .bld-docs .bld-lead {
+    font-size: 19px;
+    color: #c9c9d2;
+    max-width: 680px;
+    margin: 0
+  }
+
+  .bld-docs blockquote {
+    margin: 20px 0 0;
+    padding: 12px 18px;
+    border-left: 3px solid var(--red);
+    background: #16161b;
+    color: var(--mut);
+    border-radius: 0 8px 8px 0;
+    font-style: italic
+  }
+
+  .bld-docs h2 {
+    font-size: 26px;
+    margin: 44px 0 12px;
+    scroll-margin-top: 80px;
+    display: flex;
+    align-items: center;
+    gap: 10px
+  }
+
+  .bld-docs h2:before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 4px rgba(230, 57, 70, .15)
+  }
+
+  .bld-docs h3 {
+    font-size: 18px;
+    margin: 26px 0 8px;
+    color: #f2f2f5
+  }
+
+  .bld-docs p {
+    color: #cfcfd8
+  }
+
+  .bld-docs .bld-code {
+    position: relative;
+    margin: 14px 0 20px;
+    background: #08090b;
+    border: 1px solid #1c2a2f;
+    border-radius: 10px;
+    overflow: hidden
+  }
+
+  .bld-docs .bld-code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 12px;
+    background: #0f1417;
+    border-bottom: 1px solid #1c2a2f;
+    font-size: 12px;
+    color: #6fb9c7;
+    font-family: ui-monospace, Menlo, monospace
+  }
+
+  .bld-docs .bld-copy {
+    background: transparent;
+    border: 1px solid #23414a;
+    color: var(--cyan);
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer
+  }
+
+  .bld-docs .bld-copy:hover {
+    background: #0f2a31
+  }
+
+  .bld-docs .bld-copy.ok {
+    border-color: var(--red);
+    color: var(--red2)
+  }
+
+  .bld-docs pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    color: #d6f6fb;
+    line-height: 1.55
+  }
+
+  .bld-docs .k {
+    color: var(--red2)
+  }
+
+  .bld-docs .s {
+    color: #a7f3d0
+  }
+
+  .bld-docs .c {
+    color: #5b6b72;
+    font-style: italic
+  }
+
+  .bld-docs .f {
+    color: var(--cyan)
+  }
+
+  .bld-docs table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 15px;
+    background: var(--panel);
+    border-radius: 10px;
+    overflow: hidden
+  }
+
+  .bld-docs th,
+  .bld-docs td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line)
+  }
+
+  .bld-docs th {
+    background: #1a1a20;
+    color: var(--mut);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px
+  }
+
+  .bld-docs kbd {
+    display: inline-block;
+    min-width: 34px;
+    text-align: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #1f1f25;
+    border: 1px solid #33333c;
+    border-bottom-width: 3px;
+    font: 600 13px ui-monospace, monospace;
+    color: #fff
+  }
+
+  .bld-docs .bld-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 16px 0
+  }
+
+  .bld-docs .bld-card {
+    display: block;
+    padding: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--txt);
+    transition: .15s
+  }
+
+  .bld-docs .bld-card:hover {
+    border-color: var(--red);
+    transform: translateY(-2px);
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(230, 57, 70, .12)
+  }
+
+  .bld-docs .bld-card b {
+    display: block;
+    font-size: 16px;
+    margin: 8px 0 4px
+  }
+
+  .bld-docs .bld-card small {
+    color: var(--mut);
+    font-size: 13.5px;
+    line-height: 1.45;
+    display: block
+  }
+
+  .bld-docs .bld-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: rgba(230, 57, 70, .12);
+    color: var(--red2);
+    font-size: 17px
+  }
+
+  .bld-docs .bld-badge {
+    display: inline-block;
+    font: 600 11px ui-monospace, monospace;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #0f2a31;
+    color: var(--cyan);
+    margin-right: 4px
+  }
+
+  .bld-docs .bld-badge.warn {
+    background: #2e2108;
+    color: var(--amber)
+  }
+
+  .bld-docs .bld-badge.err {
+    background: #2e0e12;
+    color: var(--red2)
+  }
+
+  .bld-docs .bld-try {
+    margin: 24px 0;
+    padding: 20px 22px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, .08), rgba(230, 57, 70, .08));
+    border: 1px solid #1f3a40
+  }
+
+  .bld-docs .bld-try h3 {
+    margin-top: 0;
+    color: var(--cyan)
+  }
+
+  .bld-docs .bld-note {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #1a1410;
+    border: 1px solid #3a2a12;
+    color: #e9c98c;
+    font-size: 14.5px
+  }
+
+  .bld-docs .bld-toc {
+    position: sticky;
+    top: 84px;
+    align-self: start;
+    font-size: 14px
+  }
+
+  .bld-docs .bld-toc p {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--mut);
+    margin: 0 0 10px;
+    font-weight: 700
+  }
+
+  .bld-docs .bld-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line)
+  }
+
+  .bld-docs .bld-toc a {
+    display: block;
+    padding: 5px 14px;
+    color: var(--mut);
+    margin-left: -1px;
+    border-left: 2px solid transparent
+  }
+
+  .bld-docs .bld-toc a:hover,
+  .bld-docs .bld-toc a.is-on {
+    color: var(--txt);
+    border-left-color: var(--red);
+    text-decoration: none
+  }
+
+  .bld-docs .bld-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line)
+  }
+
+  .bld-docs .bld-pager a {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--txt)
+  }
+
+  .bld-docs .bld-pager a:hover {
+    border-color: var(--red);
+    text-decoration: none
+  }
+
+  .bld-docs .bld-pager small {
+    display: block;
+    color: var(--mut);
+    font-size: 12px
+  }
+
+  .bld-docs .bld-pager .next {
+    text-align: right;
+    grid-column: 2
+  }
+
+  .bld-docs .bld-pager .is-off {
+    opacity: .4;
+    pointer-events: none
+  }
+
+  @media(max-width:960px) {
+    .bld-docs .bld-wrap {
+      grid-template-columns: 1fr
+    }
+
+    .bld-docs .bld-toc {
+      display: none
+    }
+  }
+
+  @media(max-width:640px) {
+    .bld-docs .bld-nav {
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px
+    }
+
+    .bld-docs .bld-nav ul {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      width: 100%
+    }
+
+    .bld-docs .bld-ver {
+      order: 1;
+      margin-left: auto
+    }
+
+    .bld-docs .bld-nav ul {
+      order: 2
+    }
+
+    .bld-docs .bld-wrap {
+      padding: 28px 16px
+    }
+
+    .bld-docs h1 {
+      font-size: 32px
+    }
+
+    .bld-docs .bld-lead {
+      font-size: 17px
+    }
+
+    .bld-docs table {
+      font-size: 13.5px
+    }
+
+    .bld-docs th,
+    .bld-docs td {
+      padding: 8px
+    }
+
+    .bld-docs .bld-pager {
+      grid-template-columns: 1fr
+    }
+
+    .bld-docs .bld-pager .next {
+      grid-column: 1
+    }
+  }
+
+  /* ===== Mobile / WordPress hardening ===== */
+  .bld-docs {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+    width: 100%;
+    overflow-x: clip !important
+  }
+
+  .bld-docs *,
+  .bld-docs *:before,
+  .bld-docs *:after {
+    box-sizing: border-box !important;
+    max-width: 100%
+  }
+
+  .bld-docs .bld-wrap>*,
+  .bld-docs main,
+  .bld-docs .bld-card,
+  .bld-docs .bld-cards>*,
+  .bld-docs .bld-pager>*,
+  .bld-docs .bld-nav>* {
+    min-width: 0
+  }
+
+  .bld-docs .bld-code {
+    max-width: 100% !important;
+    min-width: 0
+  }
+
+  .bld-docs pre {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100% !important;
+    white-space: pre !important;
+    word-wrap: normal !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 14px 16px !important;
+    font-size: 13.5px !important;
+    color: #d6f6fb !important
+  }
+
+  .bld-docs pre code {
+    white-space: pre !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: inherit !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    display: block;
+    max-width: none
+  }
+
+  .bld-docs :not(pre)>code {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    white-space: normal !important
+  }
+
+  .bld-docs .bld-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    margin: 14px 0
+  }
+
+  .bld-docs .bld-table table {
+    margin: 0;
+    min-width: 420px
+  }
+
+  .bld-docs p,
+  .bld-docs li,
+  .bld-docs h1,
+  .bld-docs h2,
+  .bld-docs h3 {
+    overflow-wrap: break-word
+  }
+
+  .bld-docs a.soon {
+    opacity: .4;
+    pointer-events: none;
+  }
+
+  .bld-docs a[href="##"] {
+    opacity: .4;
+    pointer-events: none;
+  }
+
+  .bld-docs a[href="##"] {
+    opacity: .4;
+    pointer-events: none;
+  }
+
+  .bld-docs a[href="##"] {
+    opacity: .4;
+    pointer-events: none;
+  }
+
+  .bld-docs a[href="##"] {
+    opacity: .4;
+    pointer-events: none;
+  }
+
+  .bld-docs .bld-plugin-card {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+    margin: 28px 0;
+    padding: 22px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px
+  }
+
+  .bld-docs .bld-plugin-card img {
+    width: 128px;
+    height: 128px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--bg)
+  }
+
+  .bld-docs .bld-plugin-card h2 {
+    margin: 0 0 6px
+  }
+
+  .bld-docs .bld-plugin-card h2:before {
+    display: none
+  }
+
+  .bld-docs .bld-download {
+    display: inline-block;
+    margin: 8px 12px 8px 0;
+    padding: 14px 22px;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+    border-radius: 12px;
+    text-decoration: none
+  }
+
+  .bld-docs .bld-download:hover {
+    background: var(--red2);
+    color: #fff;
+    text-decoration: none
+  }
+
+  .bld-docs h2,
+  .bld-docs .bld-table td {
+    color: var(--txt)
+  }
+
+  .bld-docs .bld-plugin-card .bld-star {
+    display: inline-block;
+    margin: 8px 0;
+    padding: 12px 16px;
+    color: var(--cyan);
+    border: 1px solid #164e5a;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none
+  }
+
+  .bld-docs .bld-plugin-card .bld-star:hover {
+    border-color: var(--cyan);
+    text-decoration: none
+  }
+
+  .bld-docs figure,
+  .bld-docs video {
+    max-width: 100%
+  }
+
+  .bld-docs figure {
+    margin: 14px 0 0
+  }
+
+  .bld-docs figure img,
+  .bld-docs video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--panel)
+  }
+
+  .bld-docs figcaption {
+    margin-top: 8px;
+    color: var(--mut);
+    font-size: 13.5px
+  }
+
+  @media (max-width: 640px) {
+    .bld-docs .bld-plugin-card {
+      grid-template-columns: 1fr
+    }
+  }
+</style>
+<div class="bld-docs">
+  <nav class="bld-nav" aria-label="Documentazione BeeLadybug">
+    <a class="bld-logo" href="https://antonioprosperi2-svg.github.io/BeeLadybug-universal/index.html"><span
+        class="bld-dot"></span>BeeLadybug <span style="color:var(--mut);font-weight:500">docs</span></a>
+    <ul>
+      <li><a class="is-active" href="https://beeenginejs.com/ladybug/plugin/" aria-current="page">Plugin</a></li>
+      <li><a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a></li>
+      <li><a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a></li>
+      <li><a href="https://beeenginejs.com/ladybug/adapter-canvas/">Adapter</a></li>
+
+      <li><a href="#/bee-ladybug/api/">API</a></li>
+      <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
+    </ul>
+    <span class="bld-ver">v1.0.0</span>
+  </nav>
+
+  <div class="bld-wrap">
+    <main>
+      <header class="bld-hero">
+        <div class="bld-eyebrow">Plugin WordPress</div>
+        <h1>BeeLadybug, <span>sul tuo sito</span>.</h1>
+        <p class="bld-lead">È lo stesso inspector dell'estensione, in un plugin WordPress. Si apre dalla barra di
+          amministrazione del sito pubblico, senza estensione. Trova problemi di layout e CSS (overflow, click
+          bloccati, conflitti <code>!important</code>, stacking context) ed esporta un report HTML. Solo gli
+          amministratori lo vedono: i visitatori non caricano gli script. Open source, GPLv2 o successiva.</p>
+        <figure>
+          <img src="https://beeenginejs.com/wp-content/uploads/2026/12/screenshot3_1280x800.png" width="1400"
+            height="560" alt="BeeLadybug aperto su una pagina WordPress, con l'inspector sopra il contenuto del sito.">
+        </figure>
+      </header>
+
+      <section class="bld-plugin-card" id="download">
+        <img
+          src="https://raw.githubusercontent.com/antonioprosperi2-svg/beeladybug-wordpress/main/assets/icons/icon128.png"
+          width="128" height="128" alt="Icona BeeLadybug">
+        <div>
+          <h2>BeeLadybug</h2>
+          <p>di <a href="https://beeenginejs.com">Antonio Prosperi</a></p>
+          <p>
+            <span class="bld-badge">Versione 1.0.0</span>
+            <span class="bld-badge">WordPress 6.0</span>
+            <span class="bld-badge">Testato fino a 7.1</span>
+            <span class="bld-badge">PHP 7.4</span>
+            <span class="bld-badge">GPLv2 o successiva</span>
+          </p>
+          <p>
+            <a class="bld-download" download
+              href="https://github.com/antonioprosperi2-svg/beeladybug-wordpress/releases/download/v1.0.0/beeladybug.nuovo.zip">Scarica
+              BeeLadybug 1.0.0</a>
+            <a class="bld-star" href="https://github.com/antonioprosperi2-svg/beeladybug-wordpress">Lascia una stella
+              su GitHub</a>
+          </p>
+          <p class="bld-note">Le recensioni della directory WordPress.org arriveranno quando il plugin sarà visibile
+            lì. Nel frattempo puoi lasciare una stella sul repository GitHub.</p>
+          <p>Zip del plugin, pronto da caricare in WordPress. Se il file non parte, apri la pagina
+            <a href="https://github.com/antonioprosperi2-svg/beeladybug-wordpress/releases/latest">Releases</a>.
+          </p>
+          <p>Il plugin è stato approvato dal Plugin Team di WordPress.org; per ora il download avviene da GitHub
+            Releases.</p>
+        </div>
+      </section>
+
+      <h2 id="come-funziona">Come funziona</h2>
+
+      <h3>1. Il pulsante nella barra</h3>
+      <p>Apri il sito pubblico da amministratore. Nella barra in alto compare BeeLadybug. Gli altri ruoli non vedono
+        quel pulsante.</p>
+      <figure>
+        <img src="https://beeenginejs.com/wp-content/uploads/2026/12/Screenshot-2026-12-03-213952.png"
+          alt="Barra di amministrazione di WordPress con il pulsante BeeLadybug, visibile solo all'amministratore.">
+        <figcaption>Sul sito pubblico, se sei amministratore, nella barra in alto compare il pulsante BeeLadybug.
+        </figcaption>
+      </figure>
+
+      <h3>2. Si apre sulla pagina già aperta</h3>
+      <p>Un clic apre l'inspector. La pagina non si ricarica, l'URL non cambia e lo scroll resta dov'è. La scelta è
+        ricordata nel browser: se passi a un'altra pagina del sito, l'inspector è ancora aperto.</p>
+      <figure>
+        <img src="https://beeenginejs.com/wp-content/uploads/2026/12/screenshot2_1280x800.png"
+          alt="Inspector BeeLadybug aperto sulla pagina già in vista, senza cambiare indirizzo né posizione di scroll.">
+        <figcaption>Un clic apre l'inspector sulla pagina già aperta.</figcaption>
+      </figure>
+
+      <h3>3. Layout, CSS e puntatore</h3>
+      <p>Vedi FPS, nodi DOM, mutazioni e le informazioni sotto il puntatore. La CSS hunt segnala overflow, click
+        bloccati, conflitti <code>!important</code> e stacking context.</p>
+      <figure>
+        <img src="https://beeenginejs.com/wp-content/uploads/2026/12/screenshot1_1280x800.png"
+          alt="Pannello BeeLadybug con FPS, nodi DOM e la CSS hunt su overflow, click bloccati e conflitti !important.">
+        <figcaption>FPS, nodi DOM, mutazioni e la CSS hunt sulla pagina.</figcaption>
+      </figure>
+
+      <h3>4. Il report resta sul tuo computer</h3>
+      <p>Con <kbd>F8</kbd>, o dal pannello, scarichi un report HTML nella cartella Download. Nessuna richiesta
+        esterna, nessun tracciamento, nessun dato salvato sul server.</p>
+      <figure>
+        <img src="https://beeenginejs.com/wp-content/uploads/2026/12/Screenshot-2026-12-03-212757.png"
+          alt="Report HTML di BeeLadybug scaricato in locale, senza invio di dati a un server.">
+        <figcaption>Il report HTML finisce nella cartella Download.</figcaption>
+      </figure>
+
+      <h2 id="video">Guardalo in azione</h2>
+      <p>Dieci, venti secondi: barra di amministrazione, overlay, CSS hunt e report.</p>
+      <video controls muted playsinline poster="/wp-content/uploads/2026/12/plugin-demo-poster.jpg">
+        <source
+          src="https://beeenginejs.com/wp-content/uploads/2026/12/Registrazione-dello-schermo-2026-12-03-211750.mp4"
+          type="video/mp4">
+        Il tuo browser non riproduce il video. Puoi scaricare il plugin e provarlo sul tuo sito.
+      </video>
+
+      <h2 id="installazione">Installazione</h2>
+      <h3>1. Scarica lo zip</h3>
+      <p>Usa il pulsante Download, oppure la pagina
+        <a href="https://github.com/antonioprosperi2-svg/beeladybug-wordpress/releases/latest">Releases</a>.
+        Il file si chiama <code>beeladybug.zip</code>.
+      </p>
+      <h3>2. Caricalo in WordPress</h3>
+      <p>Vai su <strong>Plugin → Aggiungi nuovo → Carica plugin</strong>.</p>
+      <h3>3. Installa e attiva</h3>
+      <p>Scegli lo zip, clicca <strong>Installa ora</strong>, poi <strong>Attiva</strong>.</p>
+      <h3>4. Aprilo sul sito pubblico</h3>
+      <p>Apri il sito da amministratore e clicca <strong>BeeLadybug</strong> nella barra di amministrazione.</p>
+
+      <h2 id="tasti">Tasti rapidi</h2>
+      <p>Funzionano quando l'inspector è aperto. <kbd>F2</kbd> e <kbd>F8</kbd> rispondono anche a pannello nascosto,
+        come nella <a href="https://beeenginejs.com/ladybug/inizia/">documentazione del Core</a>.</p>
+      <div class="bld-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Tasto</th>
+              <th>Azione</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>F2</kbd></td>
+              <td>Mostra o nasconde l'overlay</td>
+            </tr>
+            <tr>
+              <td><kbd>F3</kbd></td>
+              <td>Slow-motion dell'orologio fittizio (0.25x)</td>
+            </tr>
+            <tr>
+              <td><kbd>F4</kbd></td>
+              <td>Freeze / run dell'orologio fittizio</td>
+            </tr>
+            <tr>
+              <td><kbd>F6</kbd></td>
+              <td>Attiva o disattiva la CSS hunt</td>
+            </tr>
+            <tr>
+              <td><kbd>F8</kbd></td>
+              <td>Esporta il report HTML</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="faq">Domande frequenti</h2>
+      <h3>Chi può aprire BeeLadybug?</h3>
+      <p>Solo gli utenti collegati con il permesso <code>manage_options</code>. Su un sito WordPress normale è
+        l'amministratore. Gli altri ruoli non vedono il pulsante e non ricevono gli script.</p>
+      <h3>Come si avvia e si ferma?</h3>
+      <p>Dal sito pubblico, clic su BeeLadybug nella barra di amministrazione. Un altro clic lo chiude. La pagina non
+        si ricarica, l'indirizzo non cambia e lo scroll resta dov'è. Se lo lasci aperto e passi a un'altra pagina del
+        sito, resta aperto.</p>
+      <h3>I visitatori lo vedono?</h3>
+      <p>No. Gli script arrivano solo agli amministratori, e il pannello resta chiuso finché un amministratore non lo
+        apre.</p>
+      <h3>Serve l'estensione del browser?</h3>
+      <p>No. Il plugin è autonomo. L'estensione resta disponibile per
+        <a href="https://chromewebstore.google.com/detail/beeladybug/hoeblomajmbdbgkklcggiiolhigfkpak">Chrome</a>
+        e per <a href="https://addons.mozilla.org/it/firefox/addon/beeladybug-inspector/">Firefox</a>, se qualcuno la
+        preferisce.
+      </p>
+      <h3>Dove trovo la documentazione del Core JS?</h3>
+      <p>Parti da <a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a>, sul sito
+        <a href="https://beeenginejs.com">beeenginejs.com</a>. Il file <code>assets/content.js</code> del plugin è un
+        bundle: il sorgente leggibile è in
+        <a href="https://github.com/antonioprosperi2-svg/BeeLadybug-universal">BeeLadybug universal</a>.
+        Il plugin sta su
+        <a href="https://github.com/antonioprosperi2-svg/beeladybug-wordpress">GitHub</a>.
+      </p>
+
+      <nav class="bld-pager" aria-label="Navigazione pagine">
+        <a class="next" href="https://beeenginejs.com/ladybug/inizia/"><small>Successivo</small>Inizia →</a>
+      </nav>
+    </main>
+
+    <aside class="bld-toc">
+      <p>In questa pagina</p>
+      <ul>
+        <li><a href="#download">Download</a></li>
+        <li><a href="#come-funziona">Come funziona</a></li>
+        <li><a href="#video">Guardalo in azione</a></li>
+        <li><a href="#installazione">Installazione</a></li>
+        <li><a href="#tasti">Tasti rapidi</a></li>
+        <li><a href="#faq">Domande frequenti</a></li>
+      </ul>
+    </aside>
+  </div>
+  <script>
+    (function () {
+      var root = document.currentScript.closest('.bld-docs');
+      root.querySelectorAll('.bld-copy').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.closest('.bld-code').querySelector('pre').innerText;
+          navigator.clipboard.writeText(t).then(function () {
+            b.textContent = 'Copiato ✓'; b.classList.add('ok');
+            setTimeout(function () { b.textContent = 'Copia'; b.classList.remove('ok') }, 1600)
+          });
+        });
+      });
+      var links = root.querySelectorAll('.bld-toc a');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (e.isIntersecting) {
+              links.forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('href') === '#' + e.target.id) })
+            }
+          })
+        }, { rootMargin: '-20% 0px -70% 0px' });
+        root.querySelectorAll('h2[id],section[id]').forEach(function (h) { io.observe(h) });
+      }
+    })();
+  </script>
+</div>
