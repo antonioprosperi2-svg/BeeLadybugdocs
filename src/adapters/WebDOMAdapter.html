@@ -17,7 +17,7 @@
   <style>
     /* BeeLadybug Docs — foglio condiviso. Tutto sotto .bld-docs */
     body:has(.bld-docs) {
-      background: #0b0b0d !important;
+      background: #22272e !important;
       padding-top: 58px !important;
       overflow-x: clip
     }
@@ -43,15 +43,16 @@
     }
 
     .bld-docs {
-      --bg: #0b0b0d;
-      --panel: #141418;
-      --line: #26262c;
+      --bg: #22272e;
+      --panel: #2d333b;
+      --line: #444c56;
       --red: #E63946;
       --red2: #ff5c69;
-      --cyan: #22d3ee;
+      --cyan: #6cb6ff;
       --amber: #f5a524;
-      --txt: #e8e8ec;
-      --mut: #9a9aa6;
+      --txt: #adbac7;
+      --title: #cdd9e5;
+      --mut: #909dab;
       background: var(--bg);
       color: var(--txt);
       font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -66,7 +67,7 @@
     }
 
     .bld-docs a {
-      color: var(--red2);
+      color: #539bf5;
       text-decoration: none
     }
 
@@ -80,8 +81,8 @@
     }
 
     .bld-docs :not(pre)>code {
-      background: #1d1d23;
-      color: var(--cyan);
+      background: rgba(99, 110, 123, .4);
+      color: var(--title);
       padding: .1em .4em;
       border-radius: 5px
     }
@@ -97,7 +98,7 @@
       align-items: center;
       gap: 28px;
       padding: 14px 32px;
-      background: rgba(11, 11, 13, .92);
+      background: rgba(34, 39, 46, .95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line)
     }
@@ -172,13 +173,14 @@
 
     .bld-docs .bld-nav li a:hover {
       color: var(--txt);
-      background: #1b1b20;
+      background: #2d333b;
       text-decoration: none
     }
 
     .bld-docs .bld-nav li a.is-active {
-      color: #fff;
-      background: #C1121F;
+      color: var(--title);
+      background: #373e47;
+      box-shadow: inset 0 -2px 0 #539bf5;
     }
 
 
@@ -187,7 +189,8 @@
       margin-left: auto;
       font-size: 12px;
       color: var(--cyan);
-      border: 1px solid #164e5a;
+      border: 1px solid #444c56;
+      background: rgba(83, 155, 245, .15);
       padding: 3px 10px;
       border-radius: 999px
     }
@@ -208,7 +211,7 @@
     }
 
     .bld-docs .bld-eyebrow {
-      color: var(--red2);
+      color: #539bf5;
       font-weight: 700;
       font-size: 13px;
       letter-spacing: 1.5px;
@@ -219,16 +222,17 @@
       font-size: 44px;
       line-height: 1.1;
       margin: 10px 0 14px;
-      letter-spacing: -.8px
+      letter-spacing: -.8px;
+      color: var(--title)
     }
 
     .bld-docs h1 span {
-      color: var(--red)
+      color: #539bf5
     }
 
     .bld-docs .bld-lead {
       font-size: 19px;
-      color: #c9c9d2;
+      color: var(--txt);
       max-width: 680px;
       margin: 0
     }
@@ -236,8 +240,8 @@
     .bld-docs blockquote {
       margin: 20px 0 0;
       padding: 12px 18px;
-      border-left: 3px solid var(--red);
-      background: #16161b;
+      border-left: 3px solid #539bf5;
+      background: var(--panel);
       color: var(--mut);
       border-radius: 0 8px 8px 0;
       font-style: italic
@@ -245,6 +249,7 @@
 
     .bld-docs h2 {
       font-size: 26px;
+      color: var(--title);
       margin: 44px 0 12px;
       scroll-margin-top: 80px;
       display: flex;
@@ -257,25 +262,25 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--red);
-      box-shadow: 0 0 0 4px rgba(230, 57, 70, .15)
+      background: #539bf5;
+      box-shadow: 0 0 0 4px rgba(83, 155, 245, .15)
     }
 
     .bld-docs h3 {
       font-size: 18px;
       margin: 26px 0 8px;
-      color: #f2f2f5
+      color: var(--title)
     }
 
     .bld-docs p {
-      color: #cfcfd8
+      color: var(--txt)
     }
 
     .bld-docs .bld-code {
       position: relative;
       margin: 14px 0 20px;
-      background: #08090b;
-      border: 1px solid #1c2a2f;
+      background: rgba(24, 28, 34, .94);
+      border: 1px solid var(--line);
       border-radius: 10px;
       overflow: hidden
     }
@@ -285,16 +290,16 @@
       justify-content: space-between;
       align-items: center;
       padding: 7px 12px;
-      background: #0f1417;
-      border-bottom: 1px solid #1c2a2f;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
       font-size: 12px;
-      color: #6fb9c7;
+      color: var(--mut);
       font-family: ui-monospace, Menlo, monospace
     }
 
     .bld-docs .bld-copy {
       background: transparent;
-      border: 1px solid #23414a;
+      border: 1px solid var(--line);
       color: var(--cyan);
       font-size: 12px;
       padding: 3px 10px;
@@ -303,19 +308,19 @@
     }
 
     .bld-docs .bld-copy:hover {
-      background: #0f2a31
+      background: rgba(83, 155, 245, .15)
     }
 
     .bld-docs .bld-copy.ok {
-      border-color: var(--red);
-      color: var(--red2)
+      border-color: #539bf5;
+      color: #6cb6ff
     }
 
     .bld-docs pre {
       margin: 0;
       padding: 14px 16px;
       overflow-x: auto;
-      color: #d6f6fb;
+      color: var(--txt);
       line-height: 1.55
     }
 
@@ -333,7 +338,7 @@
     }
 
     .bld-docs .f {
-      color: var(--cyan)
+      color: #22d3ee
     }
 
     .bld-docs table {
@@ -354,8 +359,8 @@
     }
 
     .bld-docs th {
-      background: #1a1a20;
-      color: var(--mut);
+      background: #373e47;
+      color: var(--txt);
       font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 1px
@@ -367,11 +372,11 @@
       text-align: center;
       padding: 2px 8px;
       border-radius: 6px;
-      background: #1f1f25;
-      border: 1px solid #33333c;
+      background: #373e47;
+      border: 1px solid #444c56;
       border-bottom-width: 3px;
       font: 600 13px ui-monospace, monospace;
-      color: #fff
+      color: var(--title)
     }
 
     .bld-docs .bld-cards {
@@ -392,10 +397,10 @@
     }
 
     .bld-docs .bld-card:hover {
-      border-color: var(--red);
+      border-color: #539bf5;
       transform: translateY(-2px);
       text-decoration: none;
-      box-shadow: 0 8px 24px rgba(230, 57, 70, .12)
+      box-shadow: 0 8px 24px rgba(83, 155, 245, .12)
     }
 
     .bld-docs .bld-card b {
@@ -417,8 +422,8 @@
       border-radius: 9px;
       display: grid;
       place-items: center;
-      background: rgba(230, 57, 70, .12);
-      color: var(--red2);
+      background: rgba(83, 155, 245, .15);
+      color: #6cb6ff;
       font-size: 17px
     }
 
@@ -427,7 +432,7 @@
       font: 600 11px ui-monospace, monospace;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #0f2a31;
+      background: rgba(83, 155, 245, .15);
       color: var(--cyan);
       margin-right: 4px
     }
@@ -446,8 +451,8 @@
       margin: 24px 0;
       padding: 20px 22px;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, .08), rgba(230, 57, 70, .08));
-      border: 1px solid #1f3a40
+      background: linear-gradient(135deg, rgba(83, 155, 245, .15), rgba(83, 155, 245, .06));
+      border: 1px solid #444c56
     }
 
     .bld-docs .bld-try h3 {
@@ -498,7 +503,7 @@
     .bld-docs .bld-toc a:hover,
     .bld-docs .bld-toc a.is-on {
       color: var(--txt);
-      border-left-color: var(--red);
+      border-left-color: #539bf5;
       text-decoration: none
     }
 
@@ -520,7 +525,7 @@
     }
 
     .bld-docs .bld-pager a:hover {
-      border-color: var(--red);
+      border-color: #539bf5;
       text-decoration: none
     }
 
@@ -644,7 +649,7 @@
       margin: 0 !important;
       padding: 14px 16px !important;
       font-size: 13.5px !important;
-      color: #d6f6fb !important
+      color: #adbac7 !important
     }
 
     .bld-docs pre code {
