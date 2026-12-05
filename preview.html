@@ -742,10 +742,10 @@
         <li><a class="is-active" href="https://beeenginejs.com/ladybug/inizia/" aria-current="page">Inizia</a></li>
         <li><a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a></li>
         <li><a href="#/bee-ladybug/adapter/">Adapter</a></li>
-        <li><a href="#/bee-ladybug/api/">API</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/api/">API</a></li>
         <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
       </ul>
-      <span class="bld-ver">v0.6.16</span>
+      <span class="bld-ver">v0.6.19</span>
     </nav>
 
     <div class="bld-wrap">
@@ -885,7 +885,7 @@ bee.<span class="f">sendData</span>(<span class="s">'metric'</span>, { name: <sp
         <section class="bld-try" id="prova">
           <h3>▶ Prova in console</h3>
           <p>Puoi provare BeeLadybug su una pagina vera, senza installare niente. Il codice qui sotto carica la versione
-            <code>0.6.16 </code> dalla CDN e la attiva sulla pagina.
+            <code>0.6.19 </code> dalla CDN e la attiva sulla pagina.
           </p>
           <p><strong>1.</strong> Apri il tuo sito. Alcuni siti bloccano gli script esterni: se il codice non parte,
             prova
@@ -896,7 +896,7 @@ bee.<span class="f">sendData</span>(<span class="s">'metric'</span>, { name: <sp
           </p>
           <div class="bld-code">
             <div class="bld-code-head">console<button class="bld-copy">Copia</button></div>
-            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.16/src/index.js'</span>)
+            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.19/src/index.js'</span>)
   .<span class="f">then</span>(({ BeeLadybugCore, WebDOMAdapter, CSSAdapter }) =&gt; {
     const bee = new <span class="f">BeeLadybugCore</span>();
     new <span class="f">WebDOMAdapter</span>(bee, { root: document.body }).<span class="f">attach</span>();

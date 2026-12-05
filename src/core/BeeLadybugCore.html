@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BeeLadybug Core: API di sendData, clock e report | Docs</title>
+  <!--
+  SEO suggerito (Yoast/RankMath):
+  Title: BeeLadybug Core: API di sendData, clock e report | Docs
+  Meta description: API di BeeLadybugCore 0.6.19: opzioni, sendData, clear per canale, clock anche in Node, registro adapter, assistenti ed exportReport.
+  Slug: /ladybug/api/
+
+  VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
+-->
+  <style>
+    /* BeeLadybug Docs — foglio condiviso. Tutto sotto .bld-docs */
+    body:has(.bld-docs) {
+      background: #22272e !important;
+      padding-top: 58px !important;
+      overflow-x: clip
+    }
+
+    body:has(.bld-docs) #masthead,
+    body:has(.bld-docs) .entry-header {
+      display: none !important
+    }
+
+    body:has(.bld-docs) .site.grid-container,
+    body:has(.bld-docs) .site-content,
+    body:has(.bld-docs) .content-area,
+    body:has(.bld-docs) .site-main,
+    body:has(.bld-docs) .inside-article,
+    body:has(.bld-docs) .entry-content {
+      max-width: none !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border: 0 !important
+    }
+
+    .bld-docs {
+      --bg: #22272e;
+      --panel: #2d333b;
+      --line: #444c56;
+      --red: #E63946;
+      --red2: #ff5c69;
+      --cyan: #6cb6ff;
+      --amber: #f5a524;
+      --txt: #adbac7;
+      --title: #cdd9e5;
+      --mut: #909dab;
+      background: var(--bg);
+      color: var(--txt);
+      font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-image: radial-gradient(rgba(255, 255, 255, .035) 1.5px, transparent 1.6px);
+      background-size: 22px 22px;
+      border-radius: 0;
+      overflow-x: clip
+    }
+
+    .bld-docs * {
+      box-sizing: border-box
+    }
+
+    .bld-docs a {
+      color: #539bf5;
+      text-decoration: none
+    }
+
+    .bld-docs a:hover {
+      text-decoration: underline
+    }
+
+    /* Link dentro il testo: sottolineati, così si riconoscono anche senza il colore */
+    .bld-docs main p a,
+    .bld-docs main li a,
+    .bld-docs main td a {
+      text-decoration: underline;
+      text-underline-offset: .18em
+    }
+
+    .bld-docs main p a:hover,
+    .bld-docs main li a:hover,
+    .bld-docs main td a:hover {
+      text-decoration-thickness: 2px
+    }
+
+    /* Su tabelle e riquadri scuri serve un azzurro un po' più chiaro per il contrasto */
+    .bld-docs main td a,
+    .bld-docs .bld-try a {
+      color: #6cb6ff
+    }
+
+    .bld-docs code {
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: .88em
+    }
+
+    .bld-docs :not(pre)>code {
+      background: rgba(99, 110, 123, .4);
+      color: var(--title);
+      padding: .1em .4em;
+      border-radius: 5px
+    }
+
+    .bld-docs .bld-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 14px 32px;
+      background: rgba(34, 39, 46, .95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .admin-bar .bld-docs .bld-nav {
+      top: 32px
+    }
+
+    @media screen and (max-width:782px) {
+      .admin-bar .bld-docs .bld-nav {
+        top: 46px
+      }
+    }
+
+    .bld-docs .bld-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--txt);
+      letter-spacing: .2px
+    }
+
+    .bld-docs .bld-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--red);
+      position: relative;
+      box-shadow: 0 0 14px rgba(230, 57, 70, .5)
+    }
+
+    .bld-docs .bld-dot:before,
+    .bld-docs .bld-dot:after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #000;
+      border-radius: 50%;
+      top: 6px;
+      left: 5px;
+      box-shadow: 7px 0 #000, 3px 6px #000
+    }
+
+    .bld-docs .bld-dot:after {
+      width: 1.5px;
+      height: 22px;
+      top: 0;
+      left: 10px;
+      border-radius: 0;
+      box-shadow: none
+    }
+
+    .bld-docs .bld-nav ul {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap
+    }
+
+    .bld-docs .bld-nav li a {
+      display: block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      color: var(--mut);
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .bld-docs .bld-nav li a:hover {
+      color: var(--txt);
+      background: #2d333b;
+      text-decoration: none
+    }
+
+    .bld-docs .bld-nav li a.is-active {
+      color: var(--title);
+      background: #373e47;
+      box-shadow: inset 0 -2px 0 #539bf5;
+    }
+
+
+
+    .bld-docs .bld-ver {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--cyan);
+      border: 1px solid #444c56;
+      background: rgba(83, 155, 245, .15);
+      padding: 3px 10px;
+      border-radius: 999px
+    }
+
+    .bld-docs .bld-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 48px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 32px 56px
+    }
+
+    .bld-docs .bld-hero {
+      padding: 8px 0 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px
+    }
+
+    .bld-docs .bld-eyebrow {
+      color: #539bf5;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase
+    }
+
+    .bld-docs h1 {
+      font-size: 44px;
+      line-height: 1.1;
+      margin: 10px 0 14px;
+      letter-spacing: -.8px;
+      color: var(--title)
+    }
+
+    .bld-docs h1 span {
+      color: #539bf5
+    }
+
+    .bld-docs .bld-lead {
+      font-size: 19px;
+      color: var(--txt);
+      max-width: 680px;
+      margin: 0
+    }
+
+    .bld-docs blockquote {
+      margin: 20px 0 0;
+      padding: 12px 18px;
+      border-left: 3px solid #539bf5;
+      background: var(--panel);
+      color: var(--mut);
+      border-radius: 0 8px 8px 0;
+      font-style: italic
+    }
+
+    .bld-docs h2 {
+      font-size: 26px;
+      color: var(--title);
+      margin: 44px 0 12px;
+      scroll-margin-top: 80px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .bld-docs h2:before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #539bf5;
+      box-shadow: 0 0 0 4px rgba(83, 155, 245, .15)
+    }
+
+    .bld-docs h3 {
+      font-size: 18px;
+      margin: 26px 0 8px;
+      color: var(--title)
+    }
+
+    .bld-docs p {
+      color: var(--txt)
+    }
+
+    .bld-docs .bld-code {
+      position: relative;
+      margin: 14px 0 20px;
+      background: rgba(24, 28, 34, .94);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .bld-docs .bld-code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--mut);
+      font-family: ui-monospace, Menlo, monospace
+    }
+
+    .bld-docs .bld-copy {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--cyan);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer
+    }
+
+    .bld-docs .bld-copy:hover {
+      background: rgba(83, 155, 245, .15)
+    }
+
+    .bld-docs .bld-copy.ok {
+      border-color: #539bf5;
+      color: #6cb6ff
+    }
+
+    .bld-docs pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: var(--txt);
+      line-height: 1.55
+    }
+
+    .bld-docs .k {
+      color: var(--red2)
+    }
+
+    .bld-docs .s {
+      color: #a7f3d0
+    }
+
+    .bld-docs .c {
+      color: #5b6b72;
+      font-style: italic
+    }
+
+    .bld-docs .f {
+      color: #22d3ee
+    }
+
+    .bld-docs table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 15px;
+      background: var(--panel);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .bld-docs th,
+    .bld-docs td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .bld-docs th {
+      background: #373e47;
+      color: var(--txt);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .bld-docs kbd {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #373e47;
+      border: 1px solid #444c56;
+      border-bottom-width: 3px;
+      font: 600 13px ui-monospace, monospace;
+      color: var(--title)
+    }
+
+    .bld-docs .bld-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 16px 0
+    }
+
+    .bld-docs .bld-card {
+      display: block;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--txt);
+      transition: .15s
+    }
+
+    .bld-docs .bld-card:hover {
+      border-color: #539bf5;
+      transform: translateY(-2px);
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(83, 155, 245, .12)
+    }
+
+    .bld-docs .bld-card b {
+      display: block;
+      font-size: 16px;
+      margin: 8px 0 4px
+    }
+
+    .bld-docs .bld-card small {
+      color: var(--mut);
+      font-size: 13.5px;
+      line-height: 1.45;
+      display: block
+    }
+
+    .bld-docs .bld-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(83, 155, 245, .15);
+      color: #6cb6ff;
+      font-size: 17px
+    }
+
+    .bld-docs .bld-badge {
+      display: inline-block;
+      font: 600 11px ui-monospace, monospace;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(83, 155, 245, .15);
+      color: var(--cyan);
+      margin-right: 4px
+    }
+
+    .bld-docs .bld-badge.warn {
+      background: #2e2108;
+      color: var(--amber)
+    }
+
+    .bld-docs .bld-badge.err {
+      background: #2e0e12;
+      color: var(--red2)
+    }
+
+    .bld-docs .bld-try {
+      margin: 24px 0;
+      padding: 20px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(83, 155, 245, .15), rgba(83, 155, 245, .06));
+      border: 1px solid #444c56
+    }
+
+    .bld-docs .bld-try h3 {
+      margin-top: 0;
+      color: var(--cyan)
+    }
+
+    .bld-docs .bld-note {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #1a1410;
+      border: 1px solid #3a2a12;
+      color: #e9c98c;
+      font-size: 14.5px
+    }
+
+    .bld-docs .bld-toc {
+      position: sticky;
+      top: 84px;
+      align-self: start;
+      font-size: 14px
+    }
+
+    .bld-docs .bld-toc p {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--mut);
+      margin: 0 0 10px;
+      font-weight: 700
+    }
+
+    .bld-docs .bld-toc ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--line)
+    }
+
+    .bld-docs .bld-toc a {
+      display: block;
+      padding: 5px 14px;
+      color: var(--mut);
+      margin-left: -1px;
+      border-left: 2px solid transparent
+    }
+
+    .bld-docs .bld-toc a:hover,
+    .bld-docs .bld-toc a.is-on {
+      color: var(--txt);
+      border-left-color: #539bf5;
+      text-decoration: none
+    }
+
+    .bld-docs .bld-pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line)
+    }
+
+    .bld-docs .bld-pager a {
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--txt)
+    }
+
+    .bld-docs .bld-pager a:hover {
+      border-color: #539bf5;
+      text-decoration: none
+    }
+
+    .bld-docs .bld-pager small {
+      display: block;
+      color: var(--mut);
+      font-size: 12px
+    }
+
+    .bld-docs .bld-pager .next {
+      text-align: right;
+      grid-column: 2
+    }
+
+    .bld-docs .bld-pager .is-off {
+      opacity: .4;
+      pointer-events: none
+    }
+
+    @media(max-width:960px) {
+      .bld-docs .bld-wrap {
+        grid-template-columns: 1fr
+      }
+
+      .bld-docs .bld-toc {
+        display: none
+      }
+    }
+
+    @media(max-width:640px) {
+      .bld-docs .bld-nav {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 16px
+      }
+
+      .bld-docs .bld-nav ul {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        width: 100%
+      }
+
+      .bld-docs .bld-ver {
+        order: 1;
+        margin-left: auto
+      }
+
+      .bld-docs .bld-nav ul {
+        order: 2
+      }
+
+      .bld-docs .bld-wrap {
+        padding: 28px 16px
+      }
+
+      .bld-docs h1 {
+        font-size: 32px
+      }
+
+      .bld-docs .bld-lead {
+        font-size: 17px
+      }
+
+      .bld-docs table {
+        font-size: 13.5px
+      }
+
+      .bld-docs th,
+      .bld-docs td {
+        padding: 8px
+      }
+
+      .bld-docs .bld-pager {
+        grid-template-columns: 1fr
+      }
+
+      .bld-docs .bld-pager .next {
+        grid-column: 1
+      }
+    }
+
+    /* ===== Mobile / WordPress hardening ===== */
+    .bld-docs {
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+      width: 100%;
+      overflow-x: clip !important
+    }
+
+    .bld-docs *,
+    .bld-docs *:before,
+    .bld-docs *:after {
+      box-sizing: border-box !important;
+      max-width: 100%
+    }
+
+    .bld-docs .bld-wrap>*,
+    .bld-docs main,
+    .bld-docs .bld-card,
+    .bld-docs .bld-cards>*,
+    .bld-docs .bld-pager>*,
+    .bld-docs .bld-nav>* {
+      min-width: 0
+    }
+
+    .bld-docs .bld-code {
+      max-width: 100% !important;
+      min-width: 0
+    }
+
+    .bld-docs pre {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100% !important;
+      white-space: pre !important;
+      word-wrap: normal !important;
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+      background: transparent !important;
+      border: 0 !important;
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      font-size: 13.5px !important;
+      color: #adbac7 !important
+    }
+
+    .bld-docs pre code {
+      white-space: pre !important;
+      background: transparent !important;
+      padding: 0 !important;
+      color: inherit !important;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
+      display: block;
+      max-width: none
+    }
+
+    .bld-docs :not(pre)>code {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      white-space: normal !important
+    }
+
+    .bld-docs .bld-table {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      margin: 14px 0
+    }
+
+    .bld-docs .bld-table table {
+      margin: 0;
+      min-width: 420px
+    }
+
+    .bld-docs p,
+    .bld-docs li,
+    .bld-docs h1,
+    .bld-docs h2,
+    .bld-docs h3 {
+      overflow-wrap: break-word
+    }
+
+    .bld-docs a.soon {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .bld-docs a[href="##"] {
+      opacity: .4;
+      pointer-events: none;
+    }
+  </style>
+  <div class="bld-docs">
+    <nav class="bld-nav" aria-label="Documentazione BeeLadybug">
+      <a class="bld-logo" href="https://antonioprosperi2-svg.github.io/BeeLadybug-universal/index.html"><span
+          class="bld-dot"></span>BeeLadybug <span style="color:var(--mut);font-weight:500">docs</span></a>
+      <ul>
+        <li><a href="https://beeenginejs.com/ladybug/plugin/">Plugin</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/adapter-canvas/">Adapter</a></li>
+        <li><a class="is-active" href="https://beeenginejs.com/ladybug/api/" aria-current="page">API</a></li>
+        <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
+      </ul>
+      <span class="bld-ver">v0.6.19</span>
+    </nav>
+
+    <div class="bld-wrap">
+      <main>
+        <header class="bld-hero">
+          <div class="bld-eyebrow">API</div>
+          <h1>BeeLadybug<span>Core</span></h1>
+          <p class="bld-lead">Il Core timbra i pacchetti, tiene il clock e i buffer, e inoltra tutto all'overlay. Non
+            sa se i dati arrivano da un Canvas, dal DOM, da Python o da un modello. I metodi qui sotto sono quelli di
+            <code>BeeLadybugCore</code> in <code>src/core/BeeLadybugCore.js</code>.</p>
+          <blockquote>Il formato dei pacchetti è in <a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a>.
+            Questa pagina è la superficie pubblica del Core.</blockquote>
+        </header>
+
+        <h2 id="uso">Crearlo</h2>
+        <p>Senza opzioni il Core si attacca alla pagina, monta l'overlay e fa partire il clock. In Node, o nei test,
+          spegni l'interfaccia.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">app.js<button class="bld-copy">Copia</button></div>
+          <pre><code><span class="k">import</span> { BeeLadybugCore } <span class="k">from</span> <span class="s">'bee-ladybug'</span>;
+
+<span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
+bee.<span class="f">sendData</span>(<span class="s">'log'</span>, { message: <span class="s">'online'</span>, source: <span class="s">'app'</span> });</code></pre>
+        </div>
+        <p>Senza bundler, nell'import usa <code>./node_modules/bee-ladybug/src/index.js</code>, come in
+          <a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a>.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">test.js<button class="bld-copy">Copia</button></div>
+          <pre><code><span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>({
+  ui: <span class="k">false</span>,
+  mount: <span class="k">false</span>,
+  autoAttach: <span class="k">false</span>
+});</code></pre>
+        </div>
+
+        <h2 id="opzioni">Opzioni</h2>
+        <p>Una chiave <code>undefined</code>, o un valore non valido, torna al default. Non azzera il limite dei log
+          e non spegne i tasti.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Opzione</th>
+                <th>Default</th>
+                <th>Effetto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>toggleKey</code></td>
+                <td><code>F2</code></td>
+                <td>Mostra o nasconde l'overlay. Sempre, anche a pannello chiuso.</td>
+              </tr>
+              <tr>
+                <td><code>slowKey</code></td>
+                <td><code>F3</code></td>
+                <td>Solo con l'overlay visibile. Alterna <code>slowScale</code> e <code>1</code>.</td>
+              </tr>
+              <tr>
+                <td><code>freezeKey</code></td>
+                <td><code>F4</code></td>
+                <td>Solo con l'overlay visibile. Ferma o riavvia il clock fittizio.</td>
+              </tr>
+              <tr>
+                <td><code>exportKey</code></td>
+                <td><code>F8</code></td>
+                <td>Scarica il report HTML. Risponde anche a pannello chiuso.</td>
+              </tr>
+              <tr>
+                <td><code>slowScale</code></td>
+                <td><code>0.25</code></td>
+                <td>Deve essere un numero finito maggiore di 0.</td>
+              </tr>
+              <tr>
+                <td><code>maxLogs</code></td>
+                <td><code>250</code></td>
+                <td>Intero da 1 in su. Le righe più vecchie escono dal log.</td>
+              </tr>
+              <tr>
+                <td><code>historySize</code></td>
+                <td><code>120</code></td>
+                <td>Intero da 1 in su. Punti tenuti per ogni serie dello storico.</td>
+              </tr>
+              <tr>
+                <td><code>ui</code></td>
+                <td><code>true</code></td>
+                <td><code>false</code> non crea l'overlay. In Node non c'è <code>document</code>, quindi l'overlay non
+                  nasce comunque.</td>
+              </tr>
+              <tr>
+                <td><code>mount</code></td>
+                <td><code>'auto'</code></td>
+                <td><code>false</code> non monta il pannello. Puoi passare un elemento HTML.</td>
+              </tr>
+              <tr>
+                <td><code>autoAttach</code></td>
+                <td><code>true</code></td>
+                <td>Ascolta i tasti su <code>window</code>.</td>
+              </tr>
+              <tr>
+                <td><code>autoStart</code></td>
+                <td><code>true</code></td>
+                <td>Fa partire il clock subito.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="pacchetti">sendData</h2>
+        <p><code>sendData(type, payload)</code> torna <code>null</code> se <code>type</code> non è una stringa non
+          vuota. Ogni pacchetto riceve <code>id</code>, <code>wallTime</code>, <code>simTime</code>, <code>frame</code>,
+          <code>source</code> e <code>level</code>. I tipi e i campi sono nel
+          <a href="https://beeenginejs.com/ladybug/concetti/">contratto</a>.
+        </p>
+        <p>Un numero o una stringa al posto dell'oggetto diventa <code>{ value, message }</code>. Un oggetto semplice
+          viene copiato: se riusi lo stesso oggetto e ne cambi un campo, le righe già nel log restano com'erano. Un
+          array, o un'istanza di una classe, resta lo stesso oggetto.</p>
+        <p>Nello storico finiscono solo numeri finiti e stringhe non vuote che sono numeri. <code>null</code>,
+          <code>''</code>, <code>true</code>, un array o <code>'abc'</code> non diventano 0. Una coordinata senza
+          <code>x</code> e <code>y</code> numerici mostra il payload nell'HUD, non <code>0, 0</code>.
+        </p>
+        <p><code>sendData('clear', 'logs')</code> svuota solo il log. La stringa vale come
+          <code>{ channel: 'logs' }</code>. <code>'history'</code> e <code>'hud'</code> funzionano allo stesso modo.
+          Senza payload si svuotano tutti e tre. Un canale sconosciuto non svuota nulla. Il pacchetto restituito è
+          sempre <code>sys</code> con <code>op: 'clear'</code>, anche se nel payload c'era un altro <code>op</code>.
+        </p>
+        <p><code>subscribe(fn)</code> riceve ogni pacchetto, compreso <code>sys</code>. La funzione che torna toglie
+          l'ascolto. Se il tuo handler lancia, il Core scrive un avviso in console e continua.</p>
+
+        <h2 id="clock">Clock</h2>
+        <p>Il clock è indipendente dal gioco. A ogni tick somma il tempo reale, tagliato tra 0 e 100 ms, moltiplicato
+          per <code>timeScale</code>, e fa salire <code>frameCount</code> di 1. Il freeze ferma entrambi. L'overlay
+          continua a disegnarsi.</p>
+        <p>Nel browser il tick è <code>requestAnimationFrame</code>. In Node, dove quella funzione non c'è, il Core
+          usa un timer di circa 16 ms che non tiene vivo il processo. <code>stop()</code> annulla l'uno o l'altro.
+          <code>start()</code> chiamato due volte non apre un secondo timer.
+        </p>
+        <p><code>formatSimTime(59960)</code> dà <code>01:00.0</code>. L'etichetta nel pannello usa lo stesso
+          arrotondamento ai decimi. Nel pacchetto <code>simTime</code> resta il numero in millisecondi.</p>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Metodo</th>
+                <th>Cosa fa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>freeze()</code> / <code>unfreeze()</code> / <code>toggleFreeze()</code></td>
+                <td>Fermano o riavviano solo il clock fittizio. Emettono <code>sys</code> con <code>op: 'freeze'</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><code>setTimeScale(n)</code></td>
+                <td>Accetta un numero finito da 0 in su. <code>0</code> ferma <code>simTime</code> e lascia salire i
+                  frame. Un valore negativo viene ignorato.</td>
+              </tr>
+              <tr>
+                <td><code>applySlowMo()</code></td>
+                <td>Se il clock è fermo lo riavvia, poi alterna <code>slowScale</code> e <code>1</code>.</td>
+              </tr>
+              <tr>
+                <td><code>restoreRealtime()</code></td>
+                <td>Riavvia il clock se era fermo e rimette la scala a 1.</td>
+              </tr>
+              <tr>
+                <td><code>show()</code> / <code>hide()</code> / <code>toggle()</code></td>
+                <td>Visibilità dell'overlay. A pannello nascosto il clock continua.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="lettura">Leggere lo stato</h2>
+        <div class="bld-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Metodo</th>
+                <th>Torna</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>getState()</code></td>
+                <td>Versione, visibilità, freeze, scala, <code>simTime</code>, frame, FPS del Core, conteggio log, HUD,
+                  modalità (<code>LIVE</code>, <code>FREEZE</code> o <code>SLOW</code>), assistente attivo e adapter.
+                </td>
+              </tr>
+              <tr>
+                <td><code>getLogs()</code></td>
+                <td>Le righe di console. È l'array interno: non svuotarlo da fuori.</td>
+              </tr>
+              <tr>
+                <td><code>getHistory(nome)</code></td>
+                <td><code>values</code>, <code>min</code>, <code>max</code>, <code>avg</code>, <code>last</code>. Anche
+                  <code>values</code> è l'array interno.
+                </td>
+              </tr>
+              <tr>
+                <td><code>getPrimaryHistory()</code></td>
+                <td>Lo storico <code>fps</code> se c'è, altrimenti <code>core.fps</code>.</td>
+              </tr>
+              <tr>
+                <td><code>getHud()</code></td>
+                <td>Copia delle voci in pannello: fps, metriche, coordinate, stati, frame, sim, scala.</td>
+              </tr>
+              <tr>
+                <td><code>getLatest(type)</code></td>
+                <td>L'ultimo pacchetto di quel tipo, o <code>null</code>. <code>clear</code> non aggiorna questa mappa.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="adapter">Registro degli adapter</h2>
+        <p>Il Core non importa i moduli. Un adapter si registra con <code>enable</code> e <code>disable</code>. Senza
+          quei due metodi, o con <code>null</code> al posto dell'oggetto, il Core scrive un warn e non lancia.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">app.js<button class="bld-copy">Copia</button></div>
+          <pre><code>bee.<span class="f">registerAdapter</span>(<span class="s">'demo'</span>, {
+  label: <span class="s">'DEMO'</span>,
+  hotkey: <span class="s">'F6'</span>,
+  <span class="f">enable</span>() {},
+  <span class="f">disable</span>() {},
+  <span class="f">snapshot</span>() { <span class="k">return</span> { name: <span class="s">'demo'</span>, items: [] }; }
+});</code></pre>
+        </div>
+        <p><code>setAdapterEnabled(nome, true)</code> chiama <code>enable</code>. Se quella funzione lancia, il
+          pulsante resta com'era, in console compare un avviso e nel log dell'overlay una riga
+          <code>error</code> con il messaggio. <code>destroy()</code> chiama <code>disable()</code> su ogni adapter
+          acceso, poi butta il registro. Un <code>disable</code> che lancia non blocca la distruzione.
+        </p>
+        <p><code>collectSnapshots()</code> chiede il report a chi ha <code>snapshot</code>. Un risultato
+          <code>null</code> si salta. Se <code>snapshot</code> lancia, quella voce diventa
+          <code>{ name, error }</code> e le altre continuano. <code>publishDetail</code> e <code>publishIssues</code>
+          passano righe all'overlay: il Core non le interpreta.
+        </p>
+        <p>Il tasto dell'adapter (per la CSS hunt è <kbd>F6</kbd>) funziona solo a pannello visibile, e non mentre
+          scrivi in un campo. Il Core guarda il nodo vero anche dentro uno Shadow DOM.</p>
+
+        <h2 id="ai">Assistenti</h2>
+        <p><code>registerAssistant({ name, complete })</code> aggiunge un modello. Il primo diventa attivo. I successivi
+          non gli rubano il posto: per cambiarlo usa <code>setActiveAssistant(nome)</code> o
+          <code>setAssistant(provider)</code>, che attiva senza cancellare gli altri.
+          <code>clearAssistant()</code> li toglie tutti, <code>clearAssistant('nome')</code> ne toglie uno.
+        </p>
+        <p><code>ask(domanda)</code> manda telemetria recente a <code>complete</code> e scrive la risposta nel log.
+          Senza assistente, o se una domanda è già in corso, torna <code>null</code> e lascia un warn. Un errore di
+          <code>complete</code> diventa una riga <code>error</code>.
+        </p>
+
+        <h2 id="report">Report</h2>
+        <p><code>exportReport('html')</code> è il default, ed è quello di <kbd>F8</kbd>. <code>'json'</code> torna
+          l'oggetto, <code>'csv'</code> una stringa. Con l'overlay montato il file viene scaricato. Senza overlay, in
+          Node o con <code>ui: false</code>, la funzione restituisce i dati e non scarica nulla.</p>
+
+        <h2 id="vita">Vita dell'istanza</h2>
+        <p><code>attach()</code> e <code>detach()</code> legano i tasti. <code>destroy()</code> ferma il clock, stacca
+          i tasti, spegne gli adapter accesi, svuota buffer e assistenti, e distrugge l'overlay. Dopo
+          <code>destroy()</code> non riusare quell'istanza.
+        </p>
+
+        <h2 id="limiti">Limiti</h2>
+        <ul>
+          <li><code>getLogs()</code> e <code>getHistory().values</code> sono gli array interni. Modificarli cambia la
+            memoria del Core.</li>
+          <li>Ogni nome di metrica nuovo resta nell'HUD. Non c'è un tetto sul numero di nomi diversi.</li>
+          <li><code>unregisterAdapter</code> toglie la voce dal registro e non chiama <code>disable()</code>. Per
+            spegnere il modulo prima usa <code>setAdapterEnabled(nome, false)</code>.</li>
+          <li>Il tipo <code>debug</code> entra in console con livello <code>info</code>, se non ne passi un altro.</li>
+        </ul>
+
+        <h3 id="prova">Prova in console</h3>
+        <p>Apri una pagina, premi <kbd>F12</kbd> e vai nella scheda Console. Se il sito blocca gli script esterni, il
+          codice non parte: prova su un'altra pagina. Se Chrome blocca l'incolla, scrivi <code>allow pasting</code>,
+          premi Invio e incolla di nuovo. Lo snippet carica <code>bee-ladybug@0.6.19</code> dalla CDN.</p>
+        <div class="bld-code">
+          <div class="bld-code-head">console<button class="bld-copy">Copia</button></div>
+          <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.19/src/index.js'</span>)
+  .<span class="f">then</span>(({ BeeLadybugCore }) =&gt; {
+    <span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
+    bee.<span class="f">sendData</span>(<span class="s">'log'</span>, { message: <span class="s">'api'</span>, source: <span class="s">'console'</span> });
+    bee.<span class="f">sendData</span>(<span class="s">'metric'</span>, { name: <span class="s">'heap'</span>, value: <span class="s">42</span>, unit: <span class="s">'MB'</span> });
+    bee.<span class="f">sendData</span>(<span class="s">'clear'</span>, <span class="s">'logs'</span>);
+    console.<span class="f">log</span>(bee.<span class="f">getHistory</span>(<span class="s">'heap'</span>).last, bee.<span class="f">getLogs</span>().length);
+    Object.<span class="f">assign</span>(window, { bee });
+  });</code></pre>
+        </div>
+        <p>In console <code>bee.getHistory('heap').last</code> è <code>42</code> e <code>bee.getLogs().length</code> è
+          <code>0</code>: <code>'logs'</code> ha cancellato solo il log. Lo storico della metrica resta.
+          <code>formatSimTime</code> non è un metodo dell'istanza: si importa dal pacchetto,
+          <code>import { formatSimTime } from 'bee-ladybug'</code>. <kbd>F4</kbd> ferma il clock, <kbd>F8</kbd> scarica
+          il report.
+        </p>
+
+        <nav class="bld-pager" aria-label="Navigazione pagine">
+          <a href="https://beeenginejs.com/ladybug/adapter-python/"><small>Precedente</small>← PythonBridge</a>
+          <a class="next" href="#/bee-ladybug/risorse/"><small>Successivo</small>Risorse →</a>
+        </nav>
+      </main>
+
+      <aside class="bld-toc">
+        <p>In questa pagina</p>
+        <ul>
+          <li><a href="#uso">Crearlo</a></li>
+          <li><a href="#opzioni">Opzioni</a></li>
+          <li><a href="#pacchetti">sendData</a></li>
+          <li><a href="#clock">Clock</a></li>
+          <li><a href="#lettura">Leggere lo stato</a></li>
+          <li><a href="#adapter">Registro degli adapter</a></li>
+          <li><a href="#ai">Assistenti</a></li>
+          <li><a href="#report">Report</a></li>
+          <li><a href="#vita">Vita dell'istanza</a></li>
+          <li><a href="#limiti">Limiti</a></li>
+          <li><a href="#prova">Prova in console</a></li>
+        </ul>
+      </aside>
+    </div>
+    <script>
+      (function () {
+        var root = document.currentScript.closest('.bld-docs');
+        root.querySelectorAll('.bld-copy').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var t = b.closest('.bld-code').querySelector('pre').innerText;
+            navigator.clipboard.writeText(t).then(function () {
+              b.textContent = 'Copiato ✓'; b.classList.add('ok');
+              setTimeout(function () { b.textContent = 'Copia'; b.classList.remove('ok') }, 1600)
+            });
+          });
+        });
+        var links = root.querySelectorAll('.bld-toc a');
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) {
+                links.forEach(function (l) { l.classList.toggle('is-on', l.getAttribute('href') === '#' + e.target.id) })
+              }
+            })
+          }, { rootMargin: '-20% 0px -70% 0px' });
+          root.querySelectorAll('h2[id],section[id]').forEach(function (h) { io.observe(h) });
+        }
+      })();
+    </script>
+  </div>
+</body>
+
+</html>

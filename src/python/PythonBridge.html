@@ -8,7 +8,7 @@
   <!--
   SEO suggerito (Yoast/RankMath):
   Title: PythonBridge: metriche da un processo Python | Docs
-  Meta description: PythonBridge di BeeLadybug 0.6.16 collega il browser a un WebSocket e porta metriche, log e stato sull'overlay. Di default ws://127.0.0.1:8765. Il pulsante PYTHON ferma socket e ingest.
+  Meta description: PythonBridge di BeeLadybug 0.6.19 collega il browser a un WebSocket e porta metriche, log e stato sull'overlay. Di default ws://127.0.0.1:8765. Il pulsante PYTHON ferma socket e ingest.
   Slug: /ladybug/adapter/python/
 
   VERSIONE ALL-IN-ONE: CSS e JS già inclusi, incolla tutto in un solo blocco HTML personalizzato.
@@ -744,10 +744,10 @@
         <li><a href="https://beeenginejs.com/ladybug/inizia/">Inizia</a></li>
         <li><a href="https://beeenginejs.com/ladybug/concetti/">Concetti</a></li>
         <li><a class="is-active" href="#/bee-ladybug/adapter/" aria-current="page">Adapter</a></li>
-        <li><a href="#/bee-ladybug/api/">API</a></li>
+        <li><a href="https://beeenginejs.com/ladybug/api/">API</a></li>
         <li><a href="#/bee-ladybug/risorse/">Risorse</a></li>
       </ul>
-      <span class="bld-ver">v0.6.16</span>
+      <span class="bld-ver">v0.6.19</span>
     </nav>
 
     <div class="bld-wrap">
@@ -966,11 +966,11 @@ bridge.<span class="f">ingest</span>({ type: <span class="s">'log'</span>, messa
         <section class="bld-try" id="prova">
           <h3>▶ Prova in console</h3>
           <p>Apri una pagina qualsiasi, premi <kbd>F12</kbd> e incolla (se Chrome blocca l'incolla, scrivi
-            <code>allow pasting</code> e riprova). Lo snippet carica <code>bee-ladybug@0.6.16</code> e manda una metrica
+            <code>allow pasting</code> e riprova). Lo snippet carica <code>bee-ladybug@0.6.19</code> e manda una metrica
             senza aprire il socket.</p>
           <div class="bld-code">
             <div class="bld-code-head">console<button class="bld-copy">Copia</button></div>
-            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.16/src/index.js'</span>)
+            <pre><code><span class="f">import</span>(<span class="s">'https://cdn.jsdelivr.net/npm/bee-ladybug@0.6.19/src/index.js'</span>)
   .<span class="f">then</span>(({ BeeLadybugCore, PythonBridge }) =&gt; {
     <span class="k">const</span> bee = <span class="k">new</span> <span class="f">BeeLadybugCore</span>();
     <span class="k">const</span> bridge = <span class="k">new</span> <span class="f">PythonBridge</span>(bee);
@@ -991,7 +991,7 @@ bridge.<span class="f">ingest</span>({ type: <span class="s">'log'</span>, messa
 
         <nav class="bld-pager" aria-label="Navigazione pagine">
           <a href="#/bee-ladybug/adapter/spider/"><small>Precedente</small>← SpiderAdapter</a>
-          <a class="next" href="#/bee-ladybug/api/"><small>Successivo</small>API →</a>
+          <a class="next" href="https://beeenginejs.com/ladybug/api/"><small>Successivo</small>API →</a>
         </nav>
       </main>
 

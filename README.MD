@@ -18,16 +18,16 @@ Online: https://beeenginejs.com/ladybug/inizia/
 - `src/adapters/AntAdapter.html` — pagina AntAdapter (soglia di mutazioni, finestra, setRoot, report)
 - `src/adapters/SpiderAdapter.html` — pagina SpiderAdapter (long task, risorse lente, report)
 - `src/python/PythonBridge.html` — pagina PythonBridge (WebSocket, ingest, metriche, report)
-- `src/core/`, `src/adapters/` — pagine dei moduli. Gli altri file HTML sono ancora vuoti.
-  Nel pacchetto npm il modulo Python sta in `src/adapters/python/PythonBridge.js`.
+- `src/core/BeeLadybugCore.html` — pagina API del Core (opzioni, sendData, clock, registro adapter, assistenti, report)
+  Nel pacchetto npm il modulo Python sta in `src/adapters/python/PythonBridge.js`. La pagina Risorse non è ancora scritta.
 
 Ogni pagina pubblicata è un frammento da incollare in un blocco HTML personalizzato di WordPress.
 Le pagine dei moduli si scrivono solo dopo una revisione del codice di quel modulo.
-La documentazione segue la versione `0.6.16` di `bee-ladybug` (badge in alto e URL CDN negli snippet).
+La documentazione segue la versione `0.6.19` di `bee-ladybug` (badge in alto e URL CDN negli snippet). Su npm, `latest` è ancora `0.6.18`: gli snippet della CDN rispondono dopo la pubblicazione di `0.6.19`.
 
 ## Pagina Plugin (a parte)
 
-`plugin-wordpress.html` non fa parte della documentazione della libreria `bee-ladybug`. Racconta un prodotto diverso: **BeeLadybug per WordPress**, il plugin che apre l'inspector dalla barra di amministrazione del sito pubblico. Per questo ha un numero di versione suo, **1.0.0**, e non segue la `0.6.16` della libreria.
+`plugin-wordpress.html` non fa parte della documentazione della libreria `bee-ladybug`. Racconta un prodotto diverso: **BeeLadybug per WordPress**, il plugin che apre l'inspector dalla barra di amministrazione del sito pubblico. Per questo ha un numero di versione suo, **1.0.0**, e non segue la `0.6.19` della libreria.
 
 Il plugin è lo stesso inspector dell'estensione per Chrome e Firefox, impacchettato per WordPress. Lo vede solo chi ha il permesso `manage_options` (di norma l'amministratore): i visitatori non caricano gli script. Un clic apre e chiude il pannello senza ricaricare la pagina. Trova overflow, click bloccati, conflitti `!important` e stacking context, ed esporta un report HTML che resta sul computer. Nessuna richiesta esterna, nessun dato raccolto. Licenza GPLv2 o successiva.
 
@@ -61,7 +61,7 @@ Made by [Antonio Prosperi](https://beeenginejs.com), operaio di giorno, sviluppa
 
 ## Anteprima locale
 
-Apri la cartella in VS Code e avvia **Go Live**, poi apri `plugin-wordpress.html`, `preview.html`, `concetti.html`, `src/adapters/CanvasAdapter.html`, `src/adapters/WebDOMAdapter.html`, `src/adapters/CSSAdapter.html`, `src/adapters/AntAdapter.html`, `src/adapters/SpiderAdapter.html` o `src/python/PythonBridge.html`.
+Apri la cartella in VS Code e avvia **Go Live**, poi apri `plugin-wordpress.html`, `preview.html`, `src/core/BeeLadybugCore.html`, `concetti.html`, `src/adapters/CanvasAdapter.html`, `src/adapters/WebDOMAdapter.html`, `src/adapters/CSSAdapter.html`, `src/adapters/AntAdapter.html`, `src/adapters/SpiderAdapter.html` o `src/python/PythonBridge.html`.
 
 ## Stato
 
@@ -76,7 +76,8 @@ Apri la cartella in VS Code e avvia **Go Live**, poi apri `plugin-wordpress.html
 | AntAdapter | pronta in `src/adapters/AntAdapter.html` |
 | SpiderAdapter | pronta in `src/adapters/SpiderAdapter.html` |
 | PythonBridge | pronta in `src/python/PythonBridge.html` |
-| altri moduli (Core) | non scritti |
+| API (Core) | pronta in `src/core/BeeLadybugCore.html` |
+| Risorse | non scritta |
 
 ## Licenza
 
