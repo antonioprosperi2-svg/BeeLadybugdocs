@@ -74,6 +74,26 @@
       text-decoration: underline
     }
 
+    /* Link dentro il testo: sottolineati, così si riconoscono anche senza il colore */
+    .bld-docs main p a,
+    .bld-docs main li a,
+    .bld-docs main td a {
+      text-decoration: underline;
+      text-underline-offset: .18em
+    }
+
+    .bld-docs main p a:hover,
+    .bld-docs main li a:hover,
+    .bld-docs main td a:hover {
+      text-decoration-thickness: 2px
+    }
+
+    /* Su tabelle e riquadri scuri serve un azzurro un po' più chiaro per il contrasto */
+    .bld-docs main td a,
+    .bld-docs .bld-try a {
+      color: #6cb6ff
+    }
+
     .bld-docs code {
       font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
       font-size: .88em

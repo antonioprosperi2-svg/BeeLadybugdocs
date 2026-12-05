@@ -45,7 +45,7 @@
     --border: #444c56;
     --text: #adbac7;
     --title: #cdd9e5;
-    --muted: #768390;
+    --muted: #909dab;
     --blue: #539bf5;
     --blue-soft: rgba(83, 155, 245, .15);
     --red: #e5534b;
@@ -71,6 +71,21 @@
 
   .bld-plugin a:hover {
     text-decoration: underline
+  }
+
+  /* Link dentro il testo: sottolineati, così si riconoscono anche senza il colore */
+  .bld-plugin p a {
+    text-decoration: underline;
+    text-underline-offset: .18em
+  }
+
+  .bld-plugin p a:hover {
+    text-decoration-thickness: 2px
+  }
+
+  /* Sui riquadri (#2d333b) serve un azzurro un po' più chiaro per il contrasto */
+  .bld-plugin .bld-card p a {
+    color: #6cb6ff
   }
 
   .bld-plugin p {
@@ -203,7 +218,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--blue-soft);
-    color: var(--blue);
+    color: #6cb6ff;
     font-size: 12px;
     font-weight: 600
   }
@@ -326,7 +341,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--blue-soft);
-    color: var(--blue);
+    color: #6cb6ff;
     font-size: 12px;
     font-weight: 600;
     line-height: 1.6
@@ -559,7 +574,7 @@
 
   .bld-plugin th {
     background: var(--card-2);
-    color: var(--muted);
+    color: var(--text);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 1px;
@@ -917,9 +932,8 @@
       </header>
 
       <section class="bld-repo bld-card" id="download">
-        <img
-          src="https://raw.githubusercontent.com/antonioprosperi2-svg/beeladybug-wordpress/main/assets/icons/icon128.png"
-          width="128" height="128" alt="Icona BeeLadybug">
+        <img src="https://beeenginejs.com/wp-content/uploads/2026/12/icon-256-dark.png" width="256" height="256"
+          alt="Icona BeeLadybug">
         <div>
           <h2>BeeLadybug</h2>
           <p class="bld-repo-sub">di <a href="https://beeenginejs.com">Antonio Prosperi</a></p>
@@ -937,6 +951,8 @@
             Scarica plugin (.zip)</a>
           <a class="bld-star" href="https://github.com/antonioprosperi2-svg/beeladybug-wordpress">★ Lascia una stella su
             GitHub</a>
+          <a class="bld-star" href="https://antonioprosperi.itch.io/beeladybug" target="_blank" rel="noopener">🐞
+            Scarica BeeLadybug su itch.io</a>
         </div>
         <div class="bld-repo-notes">
           <p class="bld-note">Le recensioni della directory WordPress.org arriveranno quando il plugin sarà visibile
@@ -959,7 +975,7 @@
           <figure>
             <button type="button" class="bld-shot" aria-haspopup="dialog">
               <img src="https://beeenginejs.com/wp-content/uploads/2026/12/Screenshot-2026-12-03-213952.png"
-                loading="lazy" decoding="async"
+                width="1920" height="878" loading="lazy" decoding="async"
                 alt="Barra di amministrazione di WordPress con il pulsante BeeLadybug, visibile solo all'amministratore.">
               <span class="bld-lens" aria-hidden="true"></span>
             </button>
@@ -1005,7 +1021,7 @@
           <figure>
             <button type="button" class="bld-shot" aria-haspopup="dialog">
               <img src="https://beeenginejs.com/wp-content/uploads/2026/12/Screenshot-2026-12-03-212757.png"
-                loading="lazy" decoding="async"
+                width="1920" height="1080" loading="lazy" decoding="async"
                 alt="Report HTML di BeeLadybug scaricato in locale, senza invio di dati a un server.">
               <span class="bld-lens" aria-hidden="true"></span>
             </button>
@@ -1018,10 +1034,10 @@
       <p>Dieci, venti secondi: barra di amministrazione, overlay, CSS hunt e report.</p>
       <div class="bld-video bld-card">
         <div class="bld-ratio">
-          <video controls muted playsinline preload="metadata"
+          <video controls muted playsinline preload="none"
             poster="https://beeenginejs.com/wp-content/uploads/2026/12/banner-1544x500-1.png">
             <source
-              src="https://beeenginejs.com/wp-content/uploads/2026/12/Registrazione-dello-schermo-2026-12-03-211750.mp4"
+              src="https://beeenginejs.com/wp-content/uploads/2026/12/Registrazione-dello-schermo-2026-12-03-211750-1.mp4"
               type="video/mp4">
             Il tuo browser non riproduce il video. Puoi scaricare il plugin e provarlo sul tuo sito.
           </video>
